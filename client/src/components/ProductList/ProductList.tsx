@@ -1,3 +1,4 @@
+import { availability, imageAlt, toHttps } from "../../utils/seo";
 import { FC, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { gql, useQuery } from "@apollo/client";
@@ -121,14 +122,16 @@ export const ProductList: FC<Props> = ({ adminView }) => {
     numberOfItems: (data?.products.edges.length ?? 0).toString(),
     itemListElement: data?.products.edges.map((product) => ({
       "@type": "Product",
-      image: (product.images.find((i) => i.primary) ?? product.images[0])?.url,
-      url: `${process.env.NEXT_PUBLIC_APP_URL}?modal=detail&modal-params=id&id=${product.id}`,
+      image: toHttps(
+        (product.images.find((i) => i.primary) ?? product.images[0])?.url
+      ),
+      url: `${process.env.NEXT_PUBLIC_APP_URL}/products/${product.id}`,
       name: product.title,
       offers: {
         priceCurrency: "USD",
         "@type": "Offer",
         price: (product.price / 100).toFixed(2),
-        availability: "InStock",
+        availability: availability(product),
       },
     })),
   };
@@ -244,10 +247,7 @@ const ProductListItem: FC<{ product: Product }> = ({ product }) => {
             {product.images.map((image) => (
               <Image
                 key={image.id}
-                alt={
-                  selectedImage.title ??
-                  `The selected image of ${product.title}`
-                }
+                alt={imageAlt(product.title, image, product.images.indexOf(image))}
                 width={600}
                 height={600}
                 src={optimizeImage(selectedImage.url)}

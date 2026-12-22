@@ -12,4 +12,7 @@ module.exports = withBundleAnalyzer({
     defaultLocale: "en",
   },
   reactStrictMode: false,
+  async rewrites() {
+    return [{ source: "/sitemap.xml", destination: "/api/sitemap" }];
+  },
 });

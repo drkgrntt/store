@@ -16,6 +16,7 @@ import PageHead from "../PageHead";
 import { FaShareAlt } from "react-icons/fa";
 import { useNotification } from "../../providers/notification";
 import { optimizeImage } from '../../utils/optimizeImage'
+import { availability, imageAlt, toHttps } from '../../utils/seo';
 
 interface Props {}
 
@@ -91,6 +92,8 @@ const ProductDetail: FC<Props> = () => {
 
   const availableQuantity = product.quantity - quantityInCart(product.id);
 
+  const productUrl = `${process.env.NEXT_PUBLIC_APP_URL}/products/${product.id}`;
+
   const jsonld = {
     "@context": "http://schema.org",
     "@type": "Product",
@@ -98,12 +101,13 @@ const ProductDetail: FC<Props> = () => {
       "@type": "Brand",
       name: "Midwest Daisy Collective",
     },
-    sku: null,
+    sku: product.id,
     description: product.description,
-    url: `${process.env.NEXT_PUBLIC_APP_URL}${asPath}`,
+    url: productUrl,
     name: product.title,
-    image: (product.images.find((image) => image.primary) ?? product.images[0])
-      ?.url,
+    image: toHttps(
+      (product.images.find((image) => image.primary) ?? product.images[0])?.url
+    ),
     itemCondition: "https://schema.org/NewCondition",
     offers: [
       {
@@ -111,9 +115,9 @@ const ProductDetail: FC<Props> = () => {
         price: (product.price / 100).toFixed(2),
         priceCurrency: "USD",
         itemCondition: "http://schema.org/NewCondition",
-        url: `${process.env.NEXT_PUBLIC_APP_URL}${asPath}`,
-        sku: null,
-        availability: "InStock",
+        url: productUrl,
+        sku: product.id,
+        availability: availability(product),
       },
     ],
   };
@@ -142,6 +146,7 @@ const ProductDetail: FC<Props> = () => {
           (product.images.find((image) => image.primary) ?? product.images[0])
             ?.url
         }
+        url={productUrl}
         description={product.description}
         keywords={`${product.categories.map(({ name }) => name).join(" ")} ${
           product.title
@@ -165,7 +170,11 @@ const ProductDetail: FC<Props> = () => {
             >
               <Image
                 src={optimizeImage(selectedImage.url)}
-                alt="Selected product image"
+                alt={imageAlt(
+                  product.title,
+                  selectedImage,
+                  product.images.indexOf(selectedImage)
+                )}
                 height={500}
                 width={500}
                 className={styles.selectedImage}
@@ -173,14 +182,14 @@ const ProductDetail: FC<Props> = () => {
             </Link>
           )}
           <div className={styles.otherImages}>
-            {product.images.map((image) => (
+            {product.images.map((image, i) => (
               <Selectable
                 key={`sel-${image.id}`}
                 onClick={() => setSelectedImage(image)}
               >
                 <Image
                   src={optimizeImage(image.url)}
-                  alt="Other product image"
+                  alt={imageAlt(product.title, image, i)}
                   height={100}
                   width={100}
                   className={styles.otherImage}

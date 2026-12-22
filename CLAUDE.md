@@ -59,6 +59,8 @@ npm run lint    # next lint
 ```
 Next.js 13 pages router. `NEXT_PUBLIC_API_URL` (baked into the build — see client/docker-compose.yml's build `args`) points at a backend's `/graphql` endpoint. `src/utils/createWithApollo.tsx` is the `withApollo` HOC wiring `ApolloClient`/`ApolloProvider` into pages, keeping a single client instance across page transitions (`globalApolloClient`) and supporting SSR via `getInitialProps`. Global client-side state (cart, notifications) lives in React context providers under `src/providers/`, not Apollo's cache.
 
+Products also live at `/products/<id>` (`pages/products/[id].tsx`, reusing `ProductDetail`; it 404s for missing or inactive products). `/sitemap.xml` is a rewrite to the API route `pages/api/sitemap.ts`, which lists active products from the backend. The popup (`?modal=detail&id=`) is still what product clicks open. Tags also get unlinked pages at `/collections/<slug>` (`pages/collections/[slug].tsx`; slug from `utils/seo.ts` `slugify`; only tags with at least `MIN_COLLECTION_SIZE` in-stock products, never "Feature"). Nothing links to them; the sitemap is how search engines find them. Structured-data helpers live in `utils/seo.ts`.
+
 ## Deploying
 
 Production runs on the host reachable as `ssh debian`, checked out at `~/sites/store` (tracks `origin/main`). There's no CI; deploys are manual:

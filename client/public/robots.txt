@@ -18,3 +18,14 @@ Disallow: /*alt=
 
 User-agent: Googlebot
 Disallow: /*prev=
+
+User-agent: *
+Disallow: /*modal=image
+Disallow: /*modal=cart
+Disallow: /*modal=checkout
+Disallow: /*modal=forgot-password
+Disallow: /*src=
+Disallow: /*alt=
+Disallow: /*prev=
+
+Sitemap: https://midwestdaisy.com/sitemap.xml

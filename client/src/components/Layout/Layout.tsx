@@ -33,10 +33,11 @@ const Layout: FC<Props> = ({ children }) => {
   return (
     <div>
       <PageHead
-        title="Midwest Daisy Collective | Small-batch colorful and quirky earrings (and a few things in between)"
+        title="Midwest Daisy Collective | Colorful, quirky earrings"
         description="Small-batch colorful and quirky earrings (and a few things in between)"
         keywords="Small-batch colorful and quirky earrings (and a few things in between)"
         image={`${process.env.NEXT_PUBLIC_APP_URL}/images/thumbnail.jpg`}
+        url={process.env.NEXT_PUBLIC_APP_URL}
       >
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="language" content="en-us" />
