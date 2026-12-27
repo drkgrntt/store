@@ -24,11 +24,11 @@ const AdminFrame: FC<Props> = ({ children, className }) => {
       <h2 className={styles.heading}>Admin Dashboard</h2>
       <div className={className}>{children}</div>
 
-      <Modal name="order-edit-form">
+      <Modal name="order-edit-form" label="Edit order">
         <OrderEditForm />
       </Modal>
 
-      <Modal name="content-form">
+      <Modal name="content-form" label="Edit content">
         <ContentForm />
       </Modal>
     </div>

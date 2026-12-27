@@ -72,22 +72,26 @@ const Cart: FC<Props> = ({ isCheckout }) => {
             <Button onClick={clearLsCart}>Use this cart</Button>
           </div>
           <div className={styles.cartCompare}>
-            <ul>
-              <h4>This cart</h4>
-              {uCart.map((item) => (
-                <li key={item.id}>
-                  {item.product.title} x{item.count}
-                </li>
-              ))}
-            </ul>
-            <ul>
-              <h4>The other cart</h4>
-              {lsCart.map((item) => (
-                <li key={item.id}>
-                  {item.product.title} x{item.count}
-                </li>
-              ))}
-            </ul>
+            <div>
+              <h3>This cart</h3>
+              <ul>
+                {uCart.map((item) => (
+                  <li key={item.id}>
+                    {item.product.title} x{item.count}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h3>The other cart</h3>
+              <ul>
+                {lsCart.map((item) => (
+                  <li key={item.id}>
+                    {item.product.title} x{item.count}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
           <hr />
         </details>
@@ -95,18 +99,17 @@ const Cart: FC<Props> = ({ isCheckout }) => {
       {!isCheckout && <h2>Cart</h2>}
       <ul className={styles.items}>
         {cart.map((item) => {
-          const handleItemClick = (event: MouseEvent<HTMLAnchorElement>) => {
+          const handleItemClick = (event: MouseEvent<HTMLButtonElement>) => {
             event.stopPropagation();
             removeFromCart(item.product);
           };
 
           return (
-            <li key={item.id}>
+            <li key={item.id} className={styles.row}>
               <details open={!isCheckout}>
                 <summary>
                   {item.product.title} - x{item.count} -{" "}
-                  {priceToCurrency(item.product.price * item.count)} -{" "}
-                  <Selectable onClick={handleItemClick}>Remove one</Selectable>
+                  {priceToCurrency(item.product.price * item.count)}
                 </summary>
 
                 {item.product.images.map((image) => {
@@ -138,9 +141,18 @@ const Cart: FC<Props> = ({ isCheckout }) => {
                   ))}
                 </ul>
               </details>
+              {/* Outside <summary>: a button can't be nested inside one. */}
+              <Selectable
+                onClick={handleItemClick}
+                label={`Remove one ${item.product.title}`}
+              >
+                Remove one
+              </Selectable>
             </li>
           );
         })}
+      </ul>
+      <div className={styles.items}>
         <ul>
           <li>Subtotal: {priceToCurrency(subTotal)}</li>
           <li>
@@ -158,8 +170,8 @@ const Cart: FC<Props> = ({ isCheckout }) => {
           </li>
           <li>Tax: {priceToCurrency(tax)}</li>
         </ul>
-        <p>Total: {priceToCurrency(totalCost)}</p>
-      </ul>
+        <p role="status">Total: {priceToCurrency(totalCost)}</p>
+      </div>
       {!isCheckout && !!totalQuantity && (
         <Button onClick={() => openModal("checkout")}>Checkout</Button>
       )}

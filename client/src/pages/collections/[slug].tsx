@@ -2,9 +2,13 @@ import { GetServerSideProps } from "next";
 import CollectionPage, {
   CollectionCard,
 } from "../../components/CollectionPage";
-import { fetchCatalog, productsInCollection } from "../../utils/catalog";
-import { apiQuery } from "../../utils/serverApi";
-import { imageAlt, MIN_COLLECTION_SIZE, slugify } from "../../utils/seo";
+import {
+  fetchCatalog,
+  groupCollections,
+  productsInCollection,
+  relatedCollections,
+} from "../../utils/catalog";
+import { imageAlt, isBuyable } from "../../utils/seo";
 
 // A page for one tag, e.g. /collections/christmas. Nothing on the site links
 // here: the sitemap is how search engines find these.
@@ -13,24 +17,37 @@ export default CollectionPage;
 export const getServerSideProps: GetServerSideProps = async ({ params }) => {
   const slug = String(params?.slug ?? "");
 
-  const { categories } = await apiQuery<{ categories: { name: string }[] }>(
-    "query CollectionTags { categories(list: true) { name } }"
-  );
-  const tag = categories.find((category) => slugify(category.name) === slug);
-  if (!tag || tag.name.toLowerCase() === "feature") return { notFound: true };
+  // groupCollections drops internal tags ("Feature") and collections too small
+  // to be worth a page, the same rule the sitemap uses.
+  const catalog = await fetchCatalog();
+  const collections = groupCollections(catalog);
+  const collection = collections.find((c) => c.slug === slug);
+  if (!collection) return { notFound: true };
+  const products = productsInCollection(collection.products, slug);
 
-  const products = productsInCollection(await fetchCatalog(tag.name), slug);
-  if (products.length < MIN_COLLECTION_SIZE) return { notFound: true };
+  const cards: CollectionCard[] = products
+    .map((product) => {
+      const image = product.images.find((i) => i.primary) ?? product.images[0];
+      return {
+        id: product.id,
+        title: product.title,
+        price: product.price,
+        image: image?.url ?? null,
+        alt: imageAlt(product.title, image),
+        inStock: product.quantity > 0,
+        madeToOrder: product.isMadeToOrder,
+        available: isBuyable(product),
+      };
+    })
+    // Pieces you can buy first, sold out last (sort is stable).
+    .sort((a, b) => Number(b.available) - Number(a.available));
 
-  const cards: CollectionCard[] = products.map((product) => {
-    const image = product.images.find((i) => i.primary) ?? product.images[0];
-    return {
-      id: product.id,
-      title: product.title,
-      price: product.price,
-      image: image?.url ?? null,
-      alt: imageAlt(product.title, image),
-    };
-  });
-  return { props: { name: tag.name, slug, products: cards } };
+  return {
+    props: {
+      name: collection.name,
+      slug,
+      products: cards,
+      related: relatedCollections(products, slug, collections),
+    },
+  };
 };

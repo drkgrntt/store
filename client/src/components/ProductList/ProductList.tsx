@@ -163,6 +163,12 @@ export const ProductList: FC<Props> = ({ adminView }) => {
           handler: () => setIsDropdown((prev) => !prev),
         }}
       />
+      {!!query.search && !loading && data && (
+        <p role="status" className="sr-only">
+          {data.products.edges.length}
+          {data.products.hasMore ? "+" : ""} products found
+        </p>
+      )}
       <div className={styles.products}>
         {(data || previousData)?.products.edges.map((product) => (
           <ProductListItem key={product.id} product={product} />
@@ -214,6 +220,7 @@ const ProductListItem: FC<{ product: Product }> = ({ product }) => {
         {product.images.length > 1 && (
           <Selectable
             title="Previous image"
+            label={`Previous image of ${product.title}`}
             onClick={() =>
               setSelectedImageIndex((prev) =>
                 prev - 1 < 0 ? product.images.length - 1 : prev - 1
@@ -221,17 +228,18 @@ const ProductListItem: FC<{ product: Product }> = ({ product }) => {
             }
             className={combineClasses(styles.imageNav, styles.left)}
           >
-            <FaChevronLeft />
+            <FaChevronLeft aria-hidden="true" />
           </Selectable>
         )}
         {user?.isAdmin && (
           <Link
             title="Edit product"
+            aria-label={`Edit ${product.title}`}
             href={modalHref("product-form", { id: product.id })}
             className={styles.editButton}
             scroll={false}
           >
-            <FaPen />
+            <FaPen aria-hidden="true" />
           </Link>
         )}
         {selectedImage && (
@@ -243,11 +251,15 @@ const ProductListItem: FC<{ product: Product }> = ({ product }) => {
             // })}
             href={modalHref("detail", { id: product.id })}
             scroll={false}
+            // The title link below goes to the same place and names it, so
+            // this one is skipped by Tab and screen readers.
+            tabIndex={-1}
+            aria-hidden="true"
           >
             {product.images.map((image) => (
               <Image
                 key={image.id}
-                alt={imageAlt(product.title, image, product.images.indexOf(image))}
+                alt=""
                 width={600}
                 height={600}
                 src={optimizeImage(selectedImage.url)}
@@ -262,6 +274,7 @@ const ProductListItem: FC<{ product: Product }> = ({ product }) => {
         {product.images.length > 1 && (
           <Selectable
             title="Next image"
+            label={`Next image of ${product.title}`}
             onClick={() => {
               setSelectedImageIndex((prev) =>
                 prev + 1 >= product.images.length ? 0 : prev + 1
@@ -269,7 +282,7 @@ const ProductListItem: FC<{ product: Product }> = ({ product }) => {
             }}
             className={combineClasses(styles.imageNav, styles.right)}
           >
-            <FaChevronRight />
+            <FaChevronRight aria-hidden="true" />
           </Selectable>
         )}
       </div>
@@ -287,7 +300,10 @@ const ProductListItem: FC<{ product: Product }> = ({ product }) => {
           <>
             {substring(product.description)[0]}{" "}
             {substring(product.description)[1] && (
-              <Selectable onClick={() => setIsReadMore(true)}>
+              <Selectable
+                onClick={() => setIsReadMore(true)}
+                label={`Read more about ${product.title}`}
+              >
                 Read More
               </Selectable>
             )}
@@ -298,7 +314,12 @@ const ProductListItem: FC<{ product: Product }> = ({ product }) => {
       <p>{availableQuantity < 0 ? 0 : availableQuantity} available</p>
       {product.isMadeToOrder && <p>Made to order</p>}
       {(availableQuantity > 0 || product.isMadeToOrder) && (
-        <Selectable onClick={addProductToCart}>Add to cart</Selectable>
+        <Selectable
+          onClick={addProductToCart}
+          label={`Add to cart: ${product.title}`}
+        >
+          Add to cart
+        </Selectable>
       )}
     </div>
   );

@@ -1,4 +1,16 @@
 .selectable {
+  // Reset the native button look so it reads as the text link it replaced.
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  text-align: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+
   &,
   & * {
     color: var(--dark-grey);

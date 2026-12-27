@@ -11,6 +11,7 @@ interface Props {
 
 const Notification: FC<Props> = ({ notification }) => {
   if (!notification) return null;
+  // The live region lives in the provider so it exists before the message.
   return (
     <div
       className={combineClasses(
@@ -22,13 +23,13 @@ const Notification: FC<Props> = ({ notification }) => {
         <Image
           className={styles.image}
           src={optimizeImage(notification.icon)}
-          alt={notification.title}
+          alt=""
           height={100}
           width={100}
         />
       )}
       <div className={styles.text}>
-        <h4 className={styles.title}>{notification.title}</h4>
+        <p className={styles.title}>{notification.title}</p>
         <p className={styles.body}>{notification.body}</p>
       </div>
     </div>

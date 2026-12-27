@@ -13,8 +13,13 @@ const ImageDisplay: FC<Props> = () => {
 
   return (
     <div className={styles.container}>
-      <Link target="_blank" rel="noreferrer" href={query.src as string}>
-        <FaExternalLinkAlt className={styles.icon} />
+      <Link
+        target="_blank"
+        rel="noreferrer"
+        href={query.src as string}
+        aria-label="Open full-size image in a new tab"
+      >
+        <FaExternalLinkAlt className={styles.icon} aria-hidden="true" />
       </Link>
       <Image
         src={optimizeImage(query.src as string)}

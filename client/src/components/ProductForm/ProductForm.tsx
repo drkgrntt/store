@@ -517,8 +517,9 @@ const ProductForm: FC<Props> = ({ onSuccess = () => {} }) => {
                       <Selectable
                         onClick={() => handleDeleteImage(id)}
                         className={styles.deleteImage}
+                        label="Delete image"
                       >
-                        <FaTimes />
+                        <FaTimes aria-hidden="true" />
                       </Selectable>
                     )}
                     <Image
@@ -550,6 +551,7 @@ const ProductForm: FC<Props> = ({ onSuccess = () => {} }) => {
               <Selectable
                 className={categoryStyles.text}
                 onClick={() => removeCategory(category)}
+                label={`Remove category ${category.name}`}
               >
                 {category.name}
               </Selectable>

@@ -44,7 +44,9 @@
       opacity: 0;
     }
 
-    &:hover {
+    // Also show them when a control inside is focused by keyboard.
+    &:hover,
+    &:focus-within {
       & > .editButton,
       & > .imageNav {
         opacity: 1;

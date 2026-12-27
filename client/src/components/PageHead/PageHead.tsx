@@ -10,6 +10,7 @@ interface Props {
   url?: string;
   description?: string;
   keywords?: string;
+  type?: "website" | "product";
   children?: any;
 }
 
@@ -21,6 +22,7 @@ const PageHead: FC<Props> = (props) => {
     url = "",
     description = "",
     keywords = "",
+    type,
     children,
   } = props;
 
@@ -108,6 +110,7 @@ const PageHead: FC<Props> = (props) => {
 
   return (
     <Head>
+      {type && <meta key="og-type" property="og:type" content={type} />}
       {titleTags()}
 
       {descriptionTags()}

@@ -2,6 +2,7 @@ import { FC, MutableRefObject, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import styles from "./Header.module.scss";
 import Link from "next/link";
+import { useRouter } from "next/router";
 import { combineClasses } from "../../../utils";
 
 interface Props { }
@@ -9,6 +10,10 @@ interface Props { }
 const Header: FC<Props> = () => {
   const headerRef = useRef<HTMLElement>();
   const [isTop, setIsTop] = useState(true);
+  const { pathname } = useRouter();
+  // Product and collection pages carry their own h1, so the tagline must not
+  // be a second one there.
+  const Tagline = /^\/(products|collections)\//.test(pathname) ? "p" : "h1";
 
   useEffect(() => {
     const cb = () => {
@@ -31,20 +36,19 @@ const Header: FC<Props> = () => {
   return (
     <header
       ref={headerRef as MutableRefObject<HTMLElement>}
-      title="Small-batch colorful and quirky earrings (and a few things in between)"
       className={styles.header}
     >
       <Image
         src="/images/2026christmasbanner.jpg"
         width={2000}
         height={800}
-        alt="Banner image"
+        alt=""
         className={styles.banner}
         priority
       />
-      <h1 className={styles.title}>
+      <Tagline className={styles.title}>
         Small-batch colorful and quirky earrings (and a few things in between)
-      </h1>
+      </Tagline>
       <Link
         href="/"
         className={combineClasses(
@@ -56,7 +60,7 @@ const Header: FC<Props> = () => {
           src="/images/logo.jpg"
           height={250}
           width={250}
-          alt="Site Logo"
+          alt="Midwest Daisy Collective, home"
           className={styles.logo}
           priority
         />

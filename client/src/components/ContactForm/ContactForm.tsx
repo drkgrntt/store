@@ -90,6 +90,7 @@ const ContactForm: FC<Props> = () => {
         type="email"
         label="Email"
         name="email"
+        autoComplete="email"
         required
       />
       <Input

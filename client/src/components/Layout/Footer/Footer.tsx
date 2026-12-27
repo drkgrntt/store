@@ -12,7 +12,7 @@ const Footer: FC<Props> = () => {
         src="/images/logo.jpg"
         height={200}
         width={200}
-        alt="Site Logo"
+        alt=""
         className={styles.logo}
       />
 
@@ -22,16 +22,18 @@ const Footer: FC<Props> = () => {
           rel="noreferrer"
           className={styles.icon}
           href="https://www.facebook.com/groups/364587012533674/?ref=share_group_link"
+          aria-label="Midwest Daisy Facebook group (opens in a new tab)"
         >
-          <FaFacebook />
+          <FaFacebook aria-hidden="true" />
         </a>
         <a
           target="_blank"
           rel="noreferrer"
           className={styles.icon}
           href="https://www.instagram.com/shopmidwestdaisy"
+          aria-label="Midwest Daisy on Instagram (opens in a new tab)"
         >
-          <FaInstagram />
+          <FaInstagram aria-hidden="true" />
         </a>
       </div>
 
@@ -43,6 +45,7 @@ const Footer: FC<Props> = () => {
           rel="noreferrer"
         >
           Site by Derek Garnett
+          <span className="sr-only"> (opens in a new tab)</span>
         </a>
       </div>
     </footer>

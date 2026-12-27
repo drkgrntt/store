@@ -97,6 +97,7 @@ const RegisterForm: FC = () => {
         id="register-email"
         label="Email"
         name="email"
+        autoComplete="email"
         formState={formState}
       />
       <Input
@@ -104,6 +105,7 @@ const RegisterForm: FC = () => {
         id="register-password"
         label="Password"
         name="password"
+        autoComplete="new-password"
         type="password"
         formState={formState}
       />
@@ -111,6 +113,7 @@ const RegisterForm: FC = () => {
         required
         label="Verify Password"
         name="passwordVerify"
+        autoComplete="new-password"
         type="password"
         formState={formState}
       />

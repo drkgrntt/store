@@ -32,6 +32,7 @@ interface Props {
   onFocus?: (event: ChangeEvent<ElementTypes>) => void;
   onBlur?: (event: ChangeEvent<ElementTypes>) => void;
   validation?: string;
+  autoComplete?: string;
   isClearable?: boolean;
   ref?: MutableRefObject<ElementTypes>;
   action?: { text: string; handler: () => void };
@@ -60,6 +61,7 @@ const Input: FC<Props> = ({
   children,
   action,
   validation,
+  autoComplete,
   formState,
   ref,
 }) => {
@@ -88,6 +90,14 @@ const Input: FC<Props> = ({
     }
   };
 
+  // Tie the error text to the field and flag the field as invalid.
+  const errorId = `${id || name}-error`;
+  const a11yProps = {
+    "aria-invalid": validation ? (true as const) : undefined,
+    "aria-describedby": validation ? errorId : undefined,
+    autoComplete,
+  };
+
   // Render label if present
   const renderLabel = () => {
     if (label) {
@@ -98,7 +108,7 @@ const Input: FC<Props> = ({
             {required && " *"}
           </label>
           {action && (
-            <Selectable title="Clear" onClick={action.handler}>
+            <Selectable onClick={action.handler}>
               {action.text}
             </Selectable>
           )}
@@ -129,6 +139,7 @@ const Input: FC<Props> = ({
             onChange={onChange}
             onBlur={onBlur}
             onFocus={onFocus}
+            {...a11yProps}
           />
         </>
       );
@@ -149,6 +160,7 @@ const Input: FC<Props> = ({
             onChange={onChange}
             onBlur={onBlur}
             onFocus={onFocus}
+            {...a11yProps}
           />
           {renderLabel()}
         </div>
@@ -171,6 +183,7 @@ const Input: FC<Props> = ({
             onChange={onChange}
             onBlur={onBlur}
             onFocus={onFocus}
+            {...a11yProps}
           >
             <option value="">{placeholder || "Pick one..."}</option>
             {options.map((option) => (
@@ -211,7 +224,8 @@ const Input: FC<Props> = ({
             onChange={onChange}
             onBlur={onBlur}
             onFocus={onFocus}
-            list={options ? `${id}-options` : undefined}
+            {...a11yProps}
+            list={options.length ? `${id}-options` : undefined}
           />
 
           {!!options?.length && (
@@ -227,8 +241,12 @@ const Input: FC<Props> = ({
           )}
 
           {isClearable && (
-            <Selectable className={styles.clear} onClick={handleClear}>
-              <FaTimes />
+            <Selectable
+              className={styles.clear}
+              onClick={handleClear}
+              label={`Clear ${label || name}`}
+            >
+              <FaTimes aria-hidden="true" />
             </Selectable>
           )}
         </div>
@@ -239,7 +257,9 @@ const Input: FC<Props> = ({
   return (
     <div className={combineClasses(styles.container, className)}>
       {renderInput()}
-      <p className={styles.validation}>{validation}</p>
+      <p id={errorId} className={styles.validation} aria-live="polite">
+        {validation}
+      </p>
       {children}
     </div>
   );

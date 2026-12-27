@@ -183,11 +183,12 @@ const AddressForm: FC<Props> = ({ address, onCancel = () => null }) => {
       <Input
         formState={formState}
         name="recipient"
+        autoComplete="name"
         label="Recipient"
         required
       />
-      <Input formState={formState} name="lineOne" label="Line One" required />
-      <Input formState={formState} name="lineTwo" label="Line Two" />
+      <Input formState={formState} name="lineOne" autoComplete="address-line1" label="Line One" required />
+      <Input formState={formState} name="lineTwo" autoComplete="address-line2" label="Line Two" />
       <Input
         formState={formState}
         name="state"
@@ -204,7 +205,7 @@ const AddressForm: FC<Props> = ({ address, onCancel = () => null }) => {
         type="select"
         options={cities}
       />
-      <Input formState={formState} name="zipCode" label="Zip Code" required />
+      <Input formState={formState} name="zipCode" autoComplete="postal-code" label="Zip Code" required />
       <div className={styles.buttons}>
         <Button
           type="submit"
