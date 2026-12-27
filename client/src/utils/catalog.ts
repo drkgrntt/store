@@ -99,3 +99,31 @@ export function groupCollections(products: CatalogProduct[]): Collection[] {
     (collection) => collection.products.length >= MIN_COLLECTION_SIZE
   );
 }
+
+export interface RelatedCollection {
+  slug: string;
+  name: string;
+  overlap: number;
+}
+
+// Other collections that share pieces with this one, most shared first.
+export function relatedCollections(
+  products: CatalogProduct[],
+  slug: string,
+  collections: Collection[],
+  limit = 8
+): RelatedCollection[] {
+  const known = new Map(collections.map((c) => [c.slug, c.name]));
+  const overlap = new Map<string, number>();
+  for (const product of products) {
+    const slugs = new Set(product.categories.map((c) => slugify(c.name)));
+    for (const other of slugs) {
+      if (other === slug || !known.has(other)) continue;
+      overlap.set(other, (overlap.get(other) ?? 0) + 1);
+    }
+  }
+  return [...overlap.entries()]
+    .map(([s, count]) => ({ slug: s, name: known.get(s)!, overlap: count }))
+    .sort((a, b) => b.overlap - a.overlap || a.name.localeCompare(b.name))
+    .slice(0, limit);
+}

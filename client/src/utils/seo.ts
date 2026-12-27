@@ -33,3 +33,32 @@ export const imageAlt = (
 ) =>
   image?.title?.trim() ||
   (index > 0 ? `${productTitle} (photo ${index + 1})` : productTitle);
+
+export const TAGLINE =
+  "Small-batch colorful and quirky earrings (and a few things in between)";
+
+// Meta descriptions read best under about 155 characters. Cut at a word, not
+// in the middle of one.
+export const trimDescription = (text: string, max = 155) => {
+  const flat = text.replace(/\s+/g, " ").trim();
+  if (flat.length <= max) return flat;
+  const cut = flat.slice(0, max - 1);
+  const atWord = cut.slice(0, cut.lastIndexOf(" ")) || cut;
+  return `${atWord.replace(/[\s.,;:!-]+$/, "")}…`;
+};
+
+export const isBuyable = (product: {
+  quantity: number;
+  isMadeToOrder: boolean;
+}) => product.quantity > 0 || product.isMadeToOrder;
+
+export const breadcrumbJsonLd = (crumbs: { name: string; url: string }[]) => ({
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: crumbs.map((crumb, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    name: crumb.name,
+    item: crumb.url,
+  })),
+});

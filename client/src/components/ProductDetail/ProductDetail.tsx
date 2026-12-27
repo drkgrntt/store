@@ -16,9 +16,24 @@ import PageHead from "../PageHead";
 import { FaShareAlt } from "react-icons/fa";
 import { useNotification } from "../../providers/notification";
 import { optimizeImage } from '../../utils/optimizeImage'
-import { availability, imageAlt, toHttps } from '../../utils/seo';
+import {
+  availability,
+  breadcrumbJsonLd,
+  imageAlt,
+  isBuyable,
+  SITE_NAME,
+  TAGLINE,
+  toHttps,
+  trimDescription,
+} from '../../utils/seo';
 
-interface Props {}
+interface Props {
+  // The product's own page (/products/<id>) rather than the popup: real links,
+  // breadcrumbs, tags and a single h1.
+  standalone?: boolean;
+  // Standalone only: this product's tags that have a collection page.
+  collections?: { slug: string; name: string }[];
+}
 
 const PRODUCT = gql`
   query Product($id: String!) {
@@ -64,7 +79,7 @@ const PRODUCT = gql`
   }
 `;
 
-const ProductDetail: FC<Props> = () => {
+const ProductDetail: FC<Props> = ({ standalone = false, collections = [] }) => {
   const { openModal, modalHref } = useModal();
   const { addToCart, quantityInCart } = useCart();
   const { query, asPath } = useRouter();
@@ -93,6 +108,16 @@ const ProductDetail: FC<Props> = () => {
   const availableQuantity = product.quantity - quantityInCart(product.id);
 
   const productUrl = `${process.env.NEXT_PUBLIC_APP_URL}/products/${product.id}`;
+  const primaryImage =
+    product.images.find((image) => image.primary) ?? product.images[0];
+  // Primary photo first.
+  const sortedImages = primaryImage
+    ? [primaryImage, ...product.images.filter((i) => i !== primaryImage)]
+    : [];
+  const buyable = isBuyable(product);
+  const description =
+    trimDescription(product.description ?? "") ||
+    `${product.title} from ${SITE_NAME}. ${TAGLINE}.`;
 
   const jsonld = {
     "@context": "http://schema.org",
@@ -102,12 +127,10 @@ const ProductDetail: FC<Props> = () => {
       name: "Midwest Daisy Collective",
     },
     sku: product.id,
-    description: product.description,
+    description: product.description?.trim() || undefined,
     url: productUrl,
     name: product.title,
-    image: toHttps(
-      (product.images.find((image) => image.primary) ?? product.images[0])?.url
-    ),
+    image: sortedImages.map((image) => toHttps(image.url)),
     itemCondition: "https://schema.org/NewCondition",
     offers: [
       {
@@ -138,16 +161,198 @@ const ProductDetail: FC<Props> = () => {
     }
   };
 
+  if (standalone) {
+    const crumbs = [
+      { name: "Shop", url: `${process.env.NEXT_PUBLIC_APP_URL}/` },
+      ...collections.slice(0, 1).map((c) => ({
+        name: c.name,
+        url: `${process.env.NEXT_PUBLIC_APP_URL}/collections/${c.slug}`,
+      })),
+      { name: product.title, url: productUrl },
+    ];
+    const related = product.relatedProducts.filter((p) => p.isActive !== false);
+    const mainImage = selectedImage ?? primaryImage;
+
+    return (
+      <>
+        <PageHead
+          title={`${product.title} | Midwest Daisy Collective`}
+          image={toHttps(primaryImage?.url)}
+          url={productUrl}
+          type="product"
+          description={description}
+          keywords={`${product.categories.map(({ name }) => name).join(" ")} ${
+            product.title
+          }`}
+        />
+        <div className={styles.page}>
+          <nav aria-label="Breadcrumb" className={styles.breadcrumbs}>
+            <ol>
+              <li>
+                <Link href="/">Shop</Link>
+              </li>
+              {collections.slice(0, 1).map((c) => (
+                <li key={c.slug}>
+                  <Link href={`/collections/${c.slug}`}>{c.name}</Link>
+                </li>
+              ))}
+              <li aria-current="page">{product.title}</li>
+            </ol>
+          </nav>
+          <div className={styles.pageGrid}>
+            <div className={styles.gallery}>
+              {mainImage && (
+                <Image
+                  src={optimizeImage(mainImage.url)}
+                  alt={imageAlt(
+                    product.title,
+                    mainImage,
+                    product.images.indexOf(mainImage)
+                  )}
+                  width={800}
+                  height={800}
+                  sizes="(min-width: 60rem) 45vw, 92vw"
+                  priority
+                  className={styles.mainImage}
+                />
+              )}
+              {product.images.length > 1 && (
+                <ul className={styles.thumbs}>
+                  {product.images.map((image, i) => (
+                    <li key={`sel-${image.id}`}>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedImage(image)}
+                        aria-label={`Show photo ${i + 1} of ${
+                          product.images.length
+                        }`}
+                        aria-pressed={image === mainImage}
+                        className={styles.thumb}
+                      >
+                        <Image
+                          src={optimizeImage(image.url)}
+                          alt=""
+                          width={120}
+                          height={120}
+                          sizes="6rem"
+                          className={styles.thumbImage}
+                        />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <div className={styles.details}>
+              <h1 className={styles.pageTitle}>{product.title}</h1>
+              <div className={styles.buyBox}>
+                <p className={styles.bigPrice}>
+                  {priceToCurrency(product.price)}
+                </p>
+                <p
+                  className={`${styles.stock} ${
+                    buyable ? styles.inStock : styles.outOfStock
+                  }`}
+                >
+                  {availableQuantity > 0
+                    ? `In stock (${availableQuantity} available)`
+                    : product.isMadeToOrder
+                    ? "Made to order"
+                    : "Sold out"}
+                </p>
+                {product.isMadeToOrder && availableQuantity > 0 && (
+                  <p className={styles.stock}>Made to order</p>
+                )}
+                <div className={styles.pageActions}>
+                  {buyable && (
+                    <Button onClick={() => addToCart(product)}>
+                      Add to Cart
+                    </Button>
+                  )}
+                  <Button onClick={() => openModal("checkout")}>Checkout</Button>
+                  <Selectable
+                    onClick={share}
+                    className={styles.pageShare}
+                    title="Share this piece"
+                  >
+                    <FaShareAlt />
+                  </Selectable>
+                </div>
+              </div>
+              {product.description?.trim() && (
+                <p className={styles.description}>{product.description}</p>
+              )}
+              {!!collections.length && (
+                <ul className={styles.tags} aria-label="Collections">
+                  {collections.map((c) => (
+                    <li key={c.slug}>
+                      <Link
+                        href={`/collections/${c.slug}`}
+                        className={styles.tag}
+                      >
+                        {c.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+          {!!related.length && (
+            <section aria-labelledby="related" className={styles.relatedSection}>
+              <h2 id="related">You might also like</h2>
+              <ul className={styles.relatedCards}>
+                {related.map((rp) => {
+                  const image =
+                    rp.images.find((i) => i.primary) ?? rp.images[0];
+                  return (
+                    <li key={`rp-${rp.id}`}>
+                      <Link
+                        href={`/products/${rp.id}`}
+                        className={styles.relatedCard}
+                      >
+                        {image && (
+                          <Image
+                            src={optimizeImage(image.url)}
+                            alt={imageAlt(rp.title, image)}
+                            width={400}
+                            height={400}
+                            sizes="(min-width: 60rem) 15rem, 45vw"
+                            className={styles.relatedCardImage}
+                          />
+                        )}
+                        <h3>{rp.title}</h3>
+                        <p>{priceToCurrency(rp.price)}</p>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
+        </div>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonld) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(breadcrumbJsonLd(crumbs)),
+          }}
+        />
+      </>
+    );
+  }
+
   return (
     <>
       <PageHead
         title={`${product.title} | Midwest Daisy Collective`}
-        image={
-          (product.images.find((image) => image.primary) ?? product.images[0])
-            ?.url
-        }
+        image={primaryImage?.url}
         url={productUrl}
-        description={product.description}
+        type={standalone ? "product" : undefined}
+        description={standalone ? description : product.description}
         keywords={`${product.categories.map(({ name }) => name).join(" ")} ${
           product.title
         }`}
