@@ -31,6 +31,7 @@
 
 .title {
   font-size: 1.3rem;
+  font-weight: 700;
   margin: 0;
 }
 
@@ -54,5 +55,13 @@
   }
   100% {
     right: -30rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  // No sliding: just show it for the same 4 seconds.
+  .wrapper {
+    animation: none;
+    right: 1rem;
   }
 }

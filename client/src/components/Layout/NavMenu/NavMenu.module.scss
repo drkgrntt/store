@@ -13,48 +13,8 @@
   }
 }
 
-.toggle {
-  opacity: 0;
-  position: fixed;
-
-  &:checked {
-    & + .toggleButtonBorder > .toggleButton span {
-      transform: rotate(45deg);
-
-      &::before {
-        top: 0;
-        transform: rotate(0deg);
-      }
-
-      &::after {
-        top: 0;
-        transform: rotate(90deg);
-      }
-
-      &,
-      &::before,
-      &::after {
-        background-color: var(--white);
-      }
-    }
-
-    & ~ .nav {
-      right: 0 !important;
-
-      & ~ .outside {
-        opacity: 0.5;
-        z-index: calc(var(--z-nav) - 1);
-      }
-    }
-  }
-
-  &:focus {
-    & + .toggleButtonBorder {
-      border: 0.1rem solid var(--black);
-    }
-  }
-}
-
+// The menu button is a real <button>; .open / .navOpen / .outsideOpen are set
+// from its aria-expanded state.
 .toggleButtonBorder {
   z-index: calc(var(--z-nav) + 1);
   position: fixed;
@@ -62,19 +22,39 @@
   right: 1.25rem;
   width: 2rem;
   height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--border-radius);
+  // Dark backing so the pink bars keep 3:1+ contrast over the white page.
+  background: var(--black);
+  cursor: pointer;
+
+  &.open .toggleButton span {
+    transform: rotate(45deg);
+
+    &::before {
+      top: 0;
+      transform: rotate(0deg);
+    }
+
+    &::after {
+      top: 0;
+      transform: rotate(90deg);
+    }
+  }
 }
 
 .toggleButton {
-  cursor: pointer;
-  position: fixed;
-  top: 2rem;
-  right: 1.5rem;
+  position: absolute;
+  top: 0.25rem;
+  left: 0.25rem;
   width: 1.5rem;
   height: 1.5rem;
 
   & span {
     color: transparent;
     font-size: 0;
+    top: 50%;
 
     &:before {
       content: "";
@@ -111,6 +91,11 @@
   text-decoration: none;
   display: flex;
   align-items: center;
+  min-height: 2rem;
+  padding: 0 0.5rem;
+  border-radius: var(--border-radius);
+  // Dark backing so the pink icon and count keep contrast over the white page.
+  background: var(--black);
 
   &,
   & * {
@@ -133,6 +118,16 @@
   background-color: var(--primary-color);
   box-shadow: var(--light-shadow);
   transition-duration: 0.3s;
+  // Closed menu is not focusable or readable; it slides out, then hides.
+  visibility: hidden;
+  transition-property: right, visibility;
+  transition-delay: 0s, 0.3s;
+
+  &.navOpen {
+    right: 0;
+    visibility: visible;
+    transition-delay: 0s, 0s;
+  }
 }
 
 .outside {
@@ -145,11 +140,18 @@
   background-color: var(--black);
   opacity: 0;
   transition-duration: 0.3s;
+  pointer-events: none;
+
+  &.outsideOpen {
+    opacity: 0.5;
+    z-index: calc(var(--z-nav) - 1);
+    pointer-events: auto;
+  }
 }
 
 .link {
   padding: 1rem 1rem;
-  color: var(--white);
+  color: var(--black);
   font-size: 1.5rem;
   font-weight: 700;
   text-decoration: none;
@@ -159,24 +161,24 @@
   gap: 0.5rem;
 
   & * {
-    color: var(--white);
+    color: var(--black);
     transition-duration: 0.3s;
   }
 
   &.active {
-    border-left: 0.2rem solid var(--white);
+    border-left: 0.2rem solid var(--black);
   }
 
   &:hover {
-    color: var(--primary-color);
+    color: var(--black);
     background-color: var(--white);
 
     & * {
-      color: var(--primary-color);
+      color: var(--black);
     }
 
     &.active {
-      border-left: 0.2rem solid var(--primary-color);
+      border-left: 0.2rem solid var(--black);
     }
   }
 }
@@ -189,7 +191,7 @@
 }
 
 .userInfo {
-  color: var(--white);
+  color: var(--black);
   text-align: center;
 }
 
@@ -197,12 +199,12 @@
   &,
   & * {
     vertical-align: middle;
-    color: var(--white) !important;
-    fill: var(--white);
+    color: var(--black) !important;
+    fill: var(--black);
   }
 }
 
 .line {
   width: 100%;
-  border-bottom: 0.1rem solid var(--white);
+  border-bottom: 0.1rem solid var(--black);
 }

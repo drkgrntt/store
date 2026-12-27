@@ -8,7 +8,8 @@
   --pink-value: 224, 176, 210;
   --red-value: 170, 0, 0;
   --grey-value: 204, 204, 204;
-  --dark-grey-value: 120, 120, 120;
+  // Was 120, 120, 120 (4.2:1 on white). 99 gives 5.9:1 for body-size text.
+  --dark-grey-value: 99, 99, 99;
   --black-value: 51, 51, 51;
   --white-value: 250, 250, 250;
 
@@ -79,4 +80,57 @@ body {
 }
 ::-webkit-scrollbar-thumb {
   background: var(--secondary-color);
+}
+
+// Keyboard focus: dark ring plus a light halo so it reads on pink, white and
+// the dark header bar alike.
+:focus-visible {
+  outline: 0.2rem solid var(--black);
+  outline-offset: 0.15rem;
+  box-shadow: 0 0 0 0.35rem rgba(var(--white-value), 0.9);
+}
+
+// Visually hidden, still read by screen readers.
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+// Skip link: first tab stop, visible only while focused.
+.skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: calc(var(--z-notification) + 1);
+  padding: 0.75rem 1rem;
+  background: var(--white);
+  color: var(--black);
+  font-weight: 700;
+  transform: translateY(-200%);
+
+  &:focus {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

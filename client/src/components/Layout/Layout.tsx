@@ -77,34 +77,42 @@ const Layout: FC<Props> = ({ children }) => {
         />
       </PageHead>
 
+      <a className="skip-link" href="#main">
+        Skip to main content
+      </a>
+
       <NavMenu />
 
       <Header />
 
-      <main className={styles.container}>{children}</main>
+      <main id="main" tabIndex={-1} className={styles.container}>
+        {children}
+      </main>
 
-      <Modal name="image" wide>
+      <Footer />
+
+      <Modal name="image" label="Image" wide>
         <ImageDisplay />
       </Modal>
 
-      <Modal name="detail" wide>
+      <Modal name="detail" label="Product details" wide>
         <ProductDetail />
       </Modal>
 
-      <Modal name="about">
+      <Modal name="about" label="About the maker">
         <About />
       </Modal>
 
-      <Modal name="faq">
+      <Modal name="faq" label="Frequently asked questions">
         <Faq />
       </Modal>
 
-      <Modal name="contact">
+      <Modal name="contact" label="Contact">
         <ContactForm />
       </Modal>
 
       {user?.isAdmin && (
-        <Modal name="product-form">
+        <Modal name="product-form" label="Product form">
           <ProductForm
             onSuccess={() => {
               closeModal();
@@ -113,15 +121,15 @@ const Layout: FC<Props> = ({ children }) => {
         </Modal>
       )}
 
-      <Modal name="cart">
+      <Modal name="cart" label="Cart">
         <Cart />
       </Modal>
 
-      <Modal name="checkout">
+      <Modal name="checkout" label="Checkout">
         <Checkout />
       </Modal>
 
-      <Modal name="login">
+      <Modal name="login" label="Log in or sign up">
         {query.message && <p>{query.message}</p>}
         <div className={styles.loginContainer}>
           <RegisterForm />
@@ -129,15 +137,13 @@ const Layout: FC<Props> = ({ children }) => {
         </div>
       </Modal>
 
-      <Modal name="forgot-password">
+      <Modal name="forgot-password" label="Forgot password">
         <ForgotPasswordForm />
       </Modal>
 
-      <Modal name="reset-forgotten-password">
+      <Modal name="reset-forgotten-password" label="Reset password">
         <ResetForgottenPasswordForm />
       </Modal>
-
-      <Footer />
     </div>
   );
 };

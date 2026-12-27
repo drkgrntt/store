@@ -96,6 +96,7 @@ const ResetPasswordForm: FC<Props> = () => {
         id="email"
         label="Email"
         name="email"
+        autoComplete="email"
         formState={formState}
       />
       <Input
@@ -103,6 +104,7 @@ const ResetPasswordForm: FC<Props> = () => {
         id="password"
         label="Password"
         name="password"
+        autoComplete="new-password"
         type="password"
         formState={formState}
       />
@@ -110,6 +112,7 @@ const ResetPasswordForm: FC<Props> = () => {
         required
         label="Verify Password"
         name="passwordVerify"
+        autoComplete="new-password"
         type="password"
         formState={formState}
       />

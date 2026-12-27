@@ -5,6 +5,7 @@ import { UserProduct } from "../types/User";
 import { range } from "../utils";
 import { useUser } from "../hooks/useUser";
 import { useRerender } from "../hooks/useRerender";
+import { useNotification } from "./notification";
 
 const ADD_TO_CART = gql`
   mutation AddToCart($productId: String!) {
@@ -91,6 +92,7 @@ interface Props {
 const CartProvider: FC<Props> = ({ children }) => {
   // From gql
   const { user, refetch } = useUser();
+  const { announce } = useNotification();
   const [gqlAddToCart] = useMutation(ADD_TO_CART, { onCompleted: refetch });
   const [gqlRemoveFromCart] = useMutation(REMOVE_FROM_CART, {
     onCompleted: refetch,
@@ -162,8 +164,18 @@ const CartProvider: FC<Props> = ({ children }) => {
   };
 
   const cart = user ? uCart : lsCart;
-  const addToCart = user ? uAddToCart : lsAddToCart;
-  const removeFromCart = user ? uRemoveFromCart : lsRemoveFromCart;
+  const rawAddToCart = user ? uAddToCart : lsAddToCart;
+  const rawRemoveFromCart = user ? uRemoveFromCart : lsRemoveFromCart;
+
+  // Tell screen-reader users what happened; the cart count alone is silent.
+  const addToCart = async (product: Product) => {
+    await rawAddToCart(product);
+    announce(`Added ${product.title} to your cart.`);
+  };
+  const removeFromCart = async (product: Product) => {
+    await rawRemoveFromCart(product);
+    announce(`Removed one ${product.title} from your cart.`);
+  };
 
   const quantityInCart = (productId: string) =>
     cart.find((item) => item.product.id === productId)?.count ?? 0;

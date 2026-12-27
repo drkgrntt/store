@@ -1,7 +1,7 @@
 import { gql, useMutation } from "@apollo/client";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { FC, MouseEvent, ReactNode, useEffect, useState } from "react";
+import { FC, FocusEvent, ReactNode, useEffect, useRef, useState } from "react";
 import { useUser } from "../../../hooks/useUser";
 import { combineClasses } from "../../../utils";
 import {
@@ -33,57 +33,22 @@ const LOGOUT = gql`
 const NavLink: FC<{
   href: string | UrlObject;
   onClick: () => void;
-  onFocus?: () => void;
-  onBlur?: () => void;
   scroll?: boolean;
   children?: ReactNode;
-}> = ({
-  children,
-  href,
-  onClick,
-  scroll = true,
-  onFocus = () => {},
-  onBlur = () => {},
-}) => {
+}> = ({ children, href, onClick, scroll = true }) => {
   const { pathname } = useRouter();
+  const isActive = pathname === href;
 
   return (
     <Link
       scroll={scroll}
       href={href}
-      onFocus={onFocus}
-      onBlur={onBlur}
       onClick={onClick}
-      className={combineClasses(
-        styles.link,
-        pathname === href ? styles.active : ""
-      )}
+      aria-current={isActive ? "page" : undefined}
+      className={combineClasses(styles.link, isActive ? styles.active : "")}
     >
       {children}
     </Link>
-  );
-};
-
-const NavButton: FC<{
-  onClick: () => void;
-  onFocus?: () => void;
-  onBlur?: () => void;
-  children?: ReactNode;
-}> = ({ onClick, children, onFocus = () => {}, onBlur = () => {} }) => {
-  const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
-    event.preventDefault();
-    onClick();
-  };
-  return (
-    <a
-      onBlur={onBlur}
-      onFocus={onFocus}
-      href="#"
-      onClick={handleClick}
-      className={styles.link}
-    >
-      {children}
-    </a>
   );
 };
 
@@ -112,9 +77,31 @@ const NavMenu: FC<Props> = () => {
     return () => document.removeEventListener("scroll", cb);
   }, [isTop]);
 
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const navRef = useRef<HTMLDivElement>(null);
+
   const closeMenu = () => setOpen(false);
-  const openMenu = () => setOpen(true);
   const toggleMenu = () => setOpen((prev) => !prev);
+
+  // Escape closes the menu and puts focus back on the button that opened it.
+  useEffect(() => {
+    if (!open) return;
+    const cb = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      toggleRef.current?.focus();
+    };
+    document.addEventListener("keydown", cb);
+    return () => document.removeEventListener("keydown", cb);
+  }, [open]);
+
+  // Tabbing out of the menu (not onto its button) closes it.
+  const handleNavBlur = (event: FocusEvent<HTMLDivElement>) => {
+    const next = event.relatedTarget as Node | null;
+    if (next && (navRef.current?.contains(next) || toggleRef.current === next))
+      return;
+    setOpen(false);
+  };
 
   const handleLogout = () => {
     closeMenu();
@@ -126,142 +113,139 @@ const NavMenu: FC<Props> = () => {
   };
 
   return (
-    <>
+    <nav aria-label="Main">
       <div
         className={combineClasses(styles.topBar, isTop ? "" : styles.gone)}
+        aria-hidden="true"
       />
       <div className={styles.cartWrapper}>
         <Link
           href={modalHref("cart")}
           className={styles.cartLink}
           scroll={false}
+          aria-label={`Cart, ${totalQuantity} ${
+            totalQuantity === 1 ? "item" : "items"
+          }`}
         >
-          <FaShoppingCart /> ({totalQuantity})
+          <FaShoppingCart aria-hidden="true" /> ({totalQuantity})
         </Link>
       </div>
 
-      <input
-        checked={open}
-        onChange={toggleMenu}
-        id="nav-toggle"
-        className={styles.toggle}
-        type="checkbox"
-      />
-      <div className={styles.toggleButtonBorder}>
-        <label className={styles.toggleButton} htmlFor="nav-toggle">
-          <span>Toggle nav menu</span>
-        </label>
-      </div>
+      <button
+        ref={toggleRef}
+        type="button"
+        onClick={toggleMenu}
+        aria-expanded={open}
+        aria-controls="site-menu"
+        aria-label="Menu"
+        className={combineClasses(
+          styles.toggleButtonBorder,
+          open ? styles.open : ""
+        )}
+      >
+        <span className={styles.toggleButton}>
+          <span />
+        </span>
+      </button>
 
-      <nav className={styles.nav} onFocus={openMenu}>
+      <div
+        id="site-menu"
+        ref={navRef}
+        onBlur={handleNavBlur}
+        className={combineClasses(styles.nav, open ? styles.navOpen : "")}
+      >
         <NavLink
-          onFocus={openMenu}
-          onBlur={closeMenu}
           onClick={closeMenu}
           href="/"
         >
-          <FaStore /> Shop
+          <FaStore aria-hidden="true" /> Shop
         </NavLink>
         <NavLink
-          onFocus={openMenu}
-          onBlur={closeMenu}
           onClick={closeMenu}
           href={modalHref("cart")}
           scroll={false}
         >
-          <FaShoppingCart /> Cart
+          <FaShoppingCart aria-hidden="true" /> Cart
         </NavLink>
         <NavLink
-          onFocus={openMenu}
-          onBlur={closeMenu}
           onClick={closeMenu}
           href={modalHref("about")}
           scroll={false}
         >
-          <FaAddressCard /> About the Maker
+          <FaAddressCard aria-hidden="true" /> About the Maker
         </NavLink>
         <NavLink
-          onFocus={openMenu}
-          onBlur={closeMenu}
           onClick={closeMenu}
           href={modalHref("faq")}
           scroll={false}
         >
-          <FaQuestion /> FAQ
+          <FaQuestion aria-hidden="true" /> FAQ
         </NavLink>
         <NavLink
-          onFocus={openMenu}
-          onBlur={closeMenu}
           onClick={closeMenu}
           href={modalHref("contact")}
           scroll={false}
         >
-          <FaEnvelope /> Contact
+          <FaEnvelope aria-hidden="true" /> Contact
         </NavLink>
         {user ? (
           <>
             <NavLink
-              onFocus={openMenu}
-              onBlur={closeMenu}
               onClick={closeMenu}
               href="/profile"
             >
-              <FaUser /> Profile
+              <FaUser aria-hidden="true" /> Profile
             </NavLink>
             {user.isAdmin && (
               <>
                 <hr className={styles.line} />
                 <NavLink
-                  onFocus={openMenu}
-                  onBlur={closeMenu}
                   onClick={closeMenu}
                   href={modalHref("product-form")}
                   scroll={false}
                 >
-                  <FaPlus /> Add Product
+                  <FaPlus aria-hidden="true" /> Add Product
                 </NavLink>{" "}
                 <NavLink
-                  onFocus={openMenu}
-                  onBlur={closeMenu}
                   onClick={closeMenu}
                   href="/admin"
                 >
-                  <FaCogs /> Admin
+                  <FaCogs aria-hidden="true" /> Admin
                 </NavLink>
               </>
             )}
           </>
         ) : (
           <NavLink
-            onFocus={openMenu}
-            onBlur={closeMenu}
             onClick={closeMenu}
             href={modalHref("login")}
             scroll={false}
           >
-            <FaPenNib />
+            <FaPenNib aria-hidden="true" />
             Login / Sign Up
           </NavLink>
         )}
-        <footer className={styles.footer}>
+        <div className={styles.footer}>
           {user && (
             <>
               <p className={styles.userInfo}>Logged in as {user.email}</p>
               <Selectable
-                onFocus={openMenu}
-                onBlur={closeMenu}
                 onClick={() => handleLogout()}
                 className={styles.footerItem}
               >
-                <FaArrowCircleRight /> Logout
+                <FaArrowCircleRight aria-hidden="true" /> Logout
               </Selectable>
             </>
           )}
-        </footer>
-      </nav>
+        </div>
+      </div>
 
-      <div className={styles.outside} onClick={closeMenu} />
-    </>
+      <div
+        className={combineClasses(styles.outside, open ? styles.outsideOpen : "")}
+        onClick={closeMenu}
+        aria-hidden="true"
+      />
+    </nav>
   );
 };
 

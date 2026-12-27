@@ -69,6 +69,7 @@ const ForgotPasswordForm: FC<Props> = () => {
         formState={formState}
         type="email"
         name="email"
+        autoComplete="email"
         label="Email"
         required
       />

@@ -52,3 +52,17 @@
   right: calc(1rem + 5vw);
   z-index: var(--z-front);
 }
+
+// Focus is placed on the dialog itself when it opens; it is not a control, so
+// it gets no ring (every control inside keeps its own).
+.foreground:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+// Focus is placed on the dialog itself when it opens; it is not a control, so
+// it gets no ring (every control inside keeps its own).
+.foreground:focus {
+  outline: none;
+  box-shadow: none;
+}

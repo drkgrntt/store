@@ -273,9 +273,9 @@ const ProductDetail: FC<Props> = ({ standalone = false, collections = [] }) => {
                   <Selectable
                     onClick={share}
                     className={styles.pageShare}
-                    title="Share this piece"
+                    label="Share this piece"
                   >
-                    <FaShareAlt />
+                    <FaShareAlt aria-hidden="true" />
                   </Selectable>
                 </div>
               </div>
@@ -359,8 +359,12 @@ const ProductDetail: FC<Props> = ({ standalone = false, collections = [] }) => {
       />
       <div className={styles.container}>
         <div className={styles.images}>
-          <Selectable onClick={share} className={styles.share}>
-            <FaShareAlt />
+          <Selectable
+            onClick={share}
+            className={styles.share}
+            label="Share this piece"
+          >
+            <FaShareAlt aria-hidden="true" />
           </Selectable>
           {selectedImage && (
             <Link

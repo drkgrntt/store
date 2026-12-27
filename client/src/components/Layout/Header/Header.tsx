@@ -36,14 +36,13 @@ const Header: FC<Props> = () => {
   return (
     <header
       ref={headerRef as MutableRefObject<HTMLElement>}
-      title="Small-batch colorful and quirky earrings (and a few things in between)"
       className={styles.header}
     >
       <Image
         src="/images/2026christmasbanner.jpg"
         width={2000}
         height={800}
-        alt="Banner image"
+        alt=""
         className={styles.banner}
         priority
       />
@@ -61,7 +60,7 @@ const Header: FC<Props> = () => {
           src="/images/logo.jpg"
           height={250}
           width={250}
-          alt="Site Logo"
+          alt="Midwest Daisy Collective, home"
           className={styles.logo}
           priority
         />

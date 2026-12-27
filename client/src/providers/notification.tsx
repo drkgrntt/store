@@ -32,12 +32,15 @@ type NotificationContext = {
   createErrorNotification: (
     notificationArguments: NotificationArguments
   ) => void;
+  // Screen-reader-only status message (no visual toast), e.g. "Added to cart".
+  announce: (message: string) => void;
 };
 
 export const notificationContext = createContext<NotificationContext>({
   createBrowserNotification: () => {},
   createToastNotification: () => {},
   createErrorNotification: () => {},
+  announce: () => {},
 });
 
 interface Props {
@@ -45,6 +48,8 @@ interface Props {
 }
 
 const NotificationProvider: FC<Props> = ({ children }) => {
+  const [announcement, setAnnouncement] = useState("");
+  const announceCount = useRef(0);
   const notificationPermissionRef = useRef<NotificationPermission>();
   const [notifications, setNotifications] = useState<
     (ToastNotification | undefined)[]
@@ -114,15 +119,39 @@ const NotificationProvider: FC<Props> = ({ children }) => {
     setNotifications((prev) => [...prev, undefined, notification]);
   };
 
+  // Same text twice in a row would not be re-announced, so alternate a
+  // trailing space.
+  const announce = (message: string) => {
+    announceCount.current += 1;
+    setAnnouncement(message + (announceCount.current % 2 ? "" : "\u00a0"));
+  };
+
+  const current = notifications[0];
+
   return (
     <notificationContext.Provider
       value={{
         createBrowserNotification,
         createToastNotification,
         createErrorNotification,
+        announce,
       }}
     >
-      <Notification notification={notifications[0]} />
+      {/* Live regions are always mounted so changes inside them are announced. */}
+      <div role="status" aria-live="polite" aria-atomic="true" data-keep-active>
+        {current?.type === "toast" && <Notification notification={current} />}
+      </div>
+      <div role="alert" aria-atomic="true" data-keep-active>
+        {current?.type === "error" && <Notification notification={current} />}
+      </div>
+      <div
+        role="status"
+        aria-live="polite"
+        className="sr-only"
+        data-keep-active
+      >
+        {announcement}
+      </div>
       {children}
     </notificationContext.Provider>
   );

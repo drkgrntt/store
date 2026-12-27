@@ -3,6 +3,11 @@
   padding: 2rem;
 }
 
+.container:focus {
+  outline: none;
+  box-shadow: none;
+}
+
 .loginContainer {
   display: flex;
   justify-content: space-around;

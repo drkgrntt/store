@@ -4,13 +4,17 @@ import styles from "./Selectable.module.scss";
 
 interface Props {
   className?: string;
-  onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
-  onFocus?: (event: FocusEvent<HTMLAnchorElement>) => void;
-  onBlur?: (event: FocusEvent<HTMLAnchorElement>) => void;
+  onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
+  onFocus?: (event: FocusEvent<HTMLButtonElement>) => void;
+  onBlur?: (event: FocusEvent<HTMLButtonElement>) => void;
   children?: ReactNode;
   title?: string;
+  // Accessible name, for icon-only controls or text that needs more context.
+  label?: string;
 }
 
+// A text-style button. It is a real <button> (not a "#" link) because it does
+// something on this page rather than going somewhere.
 const Selectable: FC<Props> = ({
   children,
   className = "",
@@ -18,23 +22,25 @@ const Selectable: FC<Props> = ({
   onFocus = () => null,
   onBlur = () => null,
   title,
+  label,
 }) => {
-  const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
+  const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     onClick(event);
   };
 
   return (
-    <a
+    <button
+      type="button"
       onBlur={onBlur}
       onFocus={onFocus}
       onClick={handleClick}
       className={combineClasses(styles.selectable, className)}
-      href="#"
       title={title}
+      aria-label={label}
     >
       {children}
-    </a>
+    </button>
   );
 };
 

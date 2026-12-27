@@ -1,6 +1,5 @@
 import { useRouter } from "next/router";
 import { ParsedUrlQuery } from "querystring";
-import { useEffect } from "react";
 import { UrlObject } from "url";
 
 export const useModal = () => {
@@ -51,14 +50,6 @@ export const useModal = () => {
       push(href, undefined, { scroll: false });
     }
   };
-
-  useEffect(() => {
-    const cb = (event: KeyboardEvent) => {
-      if (query.modal && event.key === "Escape") closeModal();
-    };
-    window.addEventListener("keydown", cb);
-    return () => window.removeEventListener("keydown", cb);
-  }, []);
 
   return { closeModal, openModal, modalHref };
 };

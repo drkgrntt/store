@@ -87,12 +87,14 @@ const LoginForm: FC = () => {
         id="login-email"
         label="Email"
         name="email"
+        autoComplete="username"
         formState={formState}
       />
       <Input
         required
         label="Password"
         name="password"
+        autoComplete="current-password"
         id="login-password"
         type="password"
         formState={formState}
