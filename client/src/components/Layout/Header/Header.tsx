@@ -39,7 +39,7 @@ const Header: FC<Props> = () => {
       className={styles.header}
     >
       <Image
-        src="/images/2026christmasbanner.jpg"
+        src="/images/valentine-banner.jpg"
         width={2000}
         height={800}
         alt=""
