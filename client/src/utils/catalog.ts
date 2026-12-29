@@ -1,4 +1,5 @@
 import { apiQuery } from "./serverApi";
+import type { FeedProduct } from "./feed";
 import { MIN_COLLECTION_SIZE, slugify } from "./seo";
 
 const CATALOG = `
@@ -63,6 +64,48 @@ export async function fetchCatalog(search?: string): Promise<CatalogProduct[]> {
   return products;
 }
 
+const FEED = `
+  query FeedProducts($page: Float, $perPage: Float) {
+    products(active: true, page: $page, perPage: $perPage) {
+      hasMore
+      nextPage
+      edges {
+        id
+        title
+        description
+        price
+        quantity
+        isMadeToOrder
+        images {
+          url
+          primary
+        }
+        categories {
+          name
+        }
+      }
+    }
+  }
+`;
+
+// The same products as the catalog, with descriptions, for the Google feed.
+export async function fetchFeedProducts(): Promise<FeedProduct[]> {
+  const products: FeedProduct[] = [];
+  let page: number | null = 0;
+  while (page !== null) {
+    const result: {
+      products: {
+        hasMore: boolean;
+        nextPage: number | null;
+        edges: FeedProduct[];
+      };
+    } = await apiQuery(FEED, { page, perPage: 100 });
+    products.push(...result.products.edges);
+    page = result.products.hasMore ? result.products.nextPage : null;
+  }
+  return products;
+}
+
 // "Feature" marks what's on the front page this season. It isn't a topic.
 const INTERNAL_TAGS = new Set(["feature"]);
 
@@ -76,10 +119,10 @@ export interface Collection {
 // so keep only the products that really carry this tag.
 export function productsInCollection(
   products: CatalogProduct[],
-  slug: string
+  slug: string,
 ): CatalogProduct[] {
   return products.filter((product) =>
-    product.categories.some((category) => slugify(category.name) === slug)
+    product.categories.some((category) => slugify(category.name) === slug),
   );
 }
 
@@ -96,7 +139,7 @@ export function groupCollections(products: CatalogProduct[]): Collection[] {
     }
   }
   return [...bySlug.values()].filter(
-    (collection) => collection.products.length >= MIN_COLLECTION_SIZE
+    (collection) => collection.products.length >= MIN_COLLECTION_SIZE,
   );
 }
 
@@ -111,7 +154,7 @@ export function relatedCollections(
   products: CatalogProduct[],
   slug: string,
   collections: Collection[],
-  limit = 8
+  limit = 8,
 ): RelatedCollection[] {
   const known = new Map(collections.map((c) => [c.slug, c.name]));
   const overlap = new Map<string, number>();

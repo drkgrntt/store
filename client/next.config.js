@@ -13,6 +13,9 @@ module.exports = withBundleAnalyzer({
   },
   reactStrictMode: false,
   async rewrites() {
-    return [{ source: "/sitemap.xml", destination: "/api/sitemap" }];
+    return [
+      { source: "/sitemap.xml", destination: "/api/sitemap" },
+      { source: "/feed.xml", destination: "/api/feed" },
+    ];
   },
 });

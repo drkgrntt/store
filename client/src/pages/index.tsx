@@ -1,4 +1,5 @@
 import { GetServerSideProps } from "next";
+import { SITE_NAME } from "../utils/seo";
 import { ProductList } from "../components/ProductList/ProductList";
 import { fetchCatalog, groupCollections } from "../utils/catalog";
 import { apiQuery } from "../utils/serverApi";
@@ -12,7 +13,25 @@ export default function Home({
   collections: { slug: string; name: string }[];
   banner: Banner | null;
 }) {
-  return <ProductList collections={collections} banner={banner} />;
+  return (
+    <>
+      <ProductList collections={collections} banner={banner} />
+      {/* Tells Google who the shop is (name and logo) so
+          the brand can show with its logo in results. */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            name: SITE_NAME,
+            url: process.env.NEXT_PUBLIC_APP_URL,
+            logo: `${process.env.NEXT_PUBLIC_APP_URL}/images/logo.jpg`,
+          }),
+        }}
+      />
+    </>
+  );
 }
 
 // The home banner's words come from the content entry tagged "Banner", which
