@@ -32,7 +32,16 @@ interface Props {
   related: { slug: string; name: string; overlap: number }[];
 }
 
-const CollectionPage: FC<Props> = ({ name, slug, products, related }) => {
+// products and related default to empty because Apollo's server-side walk
+// (getDataFromTree) renders the page once without the props from
+// getServerSideProps; without defaults that walk logged a TypeError on every
+// request. The real render always receives both.
+const CollectionPage: FC<Props> = ({
+  name,
+  slug,
+  products = [],
+  related = [],
+}) => {
   const appUrl = process.env.NEXT_PUBLIC_APP_URL;
   const url = `${appUrl}/collections/${slug}`;
 
