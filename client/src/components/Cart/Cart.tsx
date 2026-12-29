@@ -158,15 +158,17 @@ const Cart: FC<Props> = ({ isCheckout }) => {
           <li>
             Shipping: {priceToCurrency(shipping)} (flat)
             <br />
-            <span className={styles.localDelivery}>
+            {/* The label wraps the box so the whole row is one click target
+                (at least 24px tall, WCAG 2.5.8) while the box stays small. */}
+            <label className={styles.localDelivery} htmlFor="local-delivery">
               <input
                 type="checkbox"
                 onChange={(e) => setIsLocalDelivery(e.target.checked)}
                 checked={isLocalDelivery}
                 id="local-delivery"
               />
-              <label htmlFor="local-delivery">Local Delivery</label>
-            </span>
+              Local Delivery
+            </label>
           </li>
           <li>Tax: {priceToCurrency(tax)}</li>
         </ul>

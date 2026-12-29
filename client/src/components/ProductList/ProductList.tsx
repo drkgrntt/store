@@ -1,4 +1,4 @@
-import { availability, imageAlt, toHttps } from "../../utils/seo";
+import { availability, imageAlt, toHttps, TAGLINE } from "../../utils/seo";
 import { FC, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { gql, useQuery } from "@apollo/client";
@@ -19,8 +19,15 @@ import Input from "../Input";
 import { useDebounce } from "../../hooks/useDebounce";
 import { optimizeImage } from '../../utils/optimizeImage'
 
+// How many collection chips show above the grid; the rest sit in a disclosure.
+const TOP_COLLECTIONS = 12;
+
 interface Props {
   adminView?: boolean;
+  // Collections that have a page, so the home page can link to each.
+  collections?: { slug: string; name: string }[];
+  // Editable words for the intro banner (see pages/index.tsx).
+  banner?: { title: string | null; detail: string } | null;
 }
 
 const PRODUCTS = gql`
@@ -73,7 +80,7 @@ const CATEGORIES = gql`
   }
 `;
 
-export const ProductList: FC<Props> = ({ adminView }) => {
+export const ProductList: FC<Props> = ({ adminView, collections, banner }) => {
   const { query, replace, asPath } = useRouter();
   const [isDropdown, setIsDropdown] = useState(true);
 
@@ -138,6 +145,13 @@ export const ProductList: FC<Props> = ({ adminView }) => {
 
   return (
     <>
+      {!adminView && (
+        // The site header already holds the page's h1, so this is an h2.
+        <header className={styles.intro}>
+          <h2>{banner?.title || "Handmade earrings, one pair at a time"}</h2>
+          <p>{banner ? banner.detail : `${TAGLINE}.`}</p>
+        </header>
+      )}
       <Input
         isClearable
         className={styles.search}
@@ -168,6 +182,44 @@ export const ProductList: FC<Props> = ({ adminView }) => {
           {data.products.edges.length}
           {data.products.hasMore ? "+" : ""} products found
         </p>
+      )}
+      {!adminView && !!collections?.length && !query.search && (
+        <nav aria-labelledby="shop-collections" className={styles.collections}>
+          <h2 id="shop-collections">Shop by collection</h2>
+          <ul>
+            {collections.slice(0, TOP_COLLECTIONS).map((collection) => (
+              <li key={collection.slug}>
+                <Link
+                  href={`/collections/${collection.slug}`}
+                  className={styles.chip}
+                >
+                  {collection.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {collections.length > TOP_COLLECTIONS && (
+            // Closed on screen but still in the page, so every link stays
+            // crawlable without pushing the products down.
+            <details className={styles.moreCollections}>
+              <summary>
+                More collections ({collections.length - TOP_COLLECTIONS})
+              </summary>
+              <ul>
+                {collections.slice(TOP_COLLECTIONS).map((collection) => (
+                  <li key={collection.slug}>
+                    <Link
+                      href={`/collections/${collection.slug}`}
+                      className={styles.chip}
+                    >
+                      {collection.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </nav>
       )}
       <div className={styles.products}>
         {(data || previousData)?.products.edges.map((product) => (
@@ -203,6 +255,12 @@ const ProductListItem: FC<{ product: Product }> = ({ product }) => {
       ? product.images.findIndex((i) => i.primary)
       : 0
   );
+
+  // Inactive products (seen only by admins) have no public page, so they keep
+  // opening in the popup instead of leading to a 404.
+  const detailHref = product.isActive
+    ? `/products/${product.id}`
+    : modalHref("detail", { id: product.id });
 
   const availableQuantity = product.quantity - quantityInCart(product.id);
   const selectedImage = product.images[selectedImageIndex];
@@ -249,8 +307,8 @@ const ProductListItem: FC<{ product: Product }> = ({ product }) => {
             //     selectedImage.title ?? `The selected image of ${product.title}`,
             //   src: selectedImage.url,
             // })}
-            href={modalHref("detail", { id: product.id })}
-            scroll={false}
+            href={detailHref}
+            scroll={product.isActive}
             // The title link below goes to the same place and names it, so
             // this one is skipped by Tab and screen readers.
             tabIndex={-1}
@@ -288,8 +346,8 @@ const ProductListItem: FC<{ product: Product }> = ({ product }) => {
       </div>
       <Link
         className={styles.titleLink}
-        href={modalHref("detail", { id: product.id })}
-        scroll={false}
+        href={detailHref}
+        scroll={product.isActive}
       >
         <h2 className={styles.title}>{product.title}</h2>
       </Link>
