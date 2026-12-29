@@ -4,20 +4,62 @@
   margin-left: auto;
 }
 
-.products {
-  display: flex;
-  justify-content: center;
-  gap: 3rem;
-  flex-wrap: wrap;
+.intro {
+  text-align: center;
+  margin: 0 auto 1.5rem;
   max-width: 80rem;
-  margin: 0 auto;
+  padding: 1.5rem 1rem;
+  border-radius: calc(var(--border-radius) * 4);
+  background: linear-gradient(
+    135deg,
+    rgba(var(--pink-value), 0.35),
+    rgba(var(--green-value), 0.35)
+  );
+
+  h2 {
+    margin: 0 0 0.5rem;
+    font-size: clamp(1.75rem, 5vw, 2.75rem);
+    line-height: 1.1;
+  }
+
+  p {
+    margin: 0 auto;
+    max-width: 40rem;
+  }
 }
 
-.product {
-  width: 90vw;
+// Same grid as the collection pages.
+.products {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr));
+  gap: 1rem;
+  max-width: 80rem;
+  margin: 0 auto;
 
-  @media (min-width: 600px) {
-    width: 15rem;
+  @media (min-width: 37.5rem) {
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: 1.5rem;
+  }
+}
+
+// A card like the collection pages', with the buy button pinned to the bottom.
+.product {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0.5rem 0.5rem 0.75rem;
+  background: var(--white);
+  border-radius: calc(var(--border-radius) * 3);
+  box-shadow: var(--light-shadow);
+
+  p {
+    margin: 0 0 0.25rem;
+  }
+
+  // The last control (add to cart) sits at the bottom of every card.
+  & > :last-child {
+    margin-top: auto;
+    padding-top: 0.5rem;
   }
 
   &.inactive {
@@ -27,11 +69,7 @@
 
 .imageContainer {
   position: relative;
-
-  transition: 0.2s;
-  &:hover {
-    scale: 1.03;
-  }
+  width: 100%;
 
   & > .editButton,
   & > .imageNav {
@@ -56,9 +94,12 @@
 }
 
 .selectedImage {
-  object-fit: contain;
+  display: block;
+  width: 100%;
   height: auto;
-  max-width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: calc(var(--border-radius) * 2);
 }
 
 .hidden {
@@ -113,7 +154,9 @@
 }
 
 .title {
-  font-size: 1.3rem;
+  margin: 0.75rem 0 0.25rem;
+  font-size: 1.05rem;
+  line-height: 1.3;
   transition: 0.1s;
   &:hover {
     color: var(--primary-color);
@@ -122,4 +165,52 @@
 
 .description {
   white-space: pre-line;
+  font-size: 0.9rem;
+}
+
+.collections {
+  margin: 1.5rem 0;
+
+  h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.25rem;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+}
+
+.moreCollections {
+  margin-top: 0.75rem;
+
+  summary {
+    cursor: pointer;
+    padding: 0.5rem 0;
+    min-height: 1.5rem;
+  }
+
+  ul {
+    margin-top: 0.5rem;
+  }
+}
+
+.chip {
+  display: inline-block;
+  padding: 0.6rem 1.1rem;
+  min-height: 2.75rem;
+  border-radius: 2rem;
+  background: rgba(var(--pink-value), 0.4);
+  text-decoration: none;
+  transition: background 0.2s;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--secondary-color);
+  }
 }

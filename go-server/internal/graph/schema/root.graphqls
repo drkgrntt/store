@@ -11,6 +11,9 @@ type Query {
 type Mutation {
   register(email: String!, password: String!): User!
   login(email: String!, password: String!): User!
+  # Passwordless account for checking out without signing up. Fails if the
+  # email already has an account (never returns a session for one).
+  guestCheckout(email: String!): User!
   changeEmail(email: String!): User!
   resetPassword(old: String!, new: String!): Boolean!
   forgotPassword(email: String!): Boolean!

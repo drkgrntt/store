@@ -81,6 +81,63 @@ func (r *mutationResolver) Login(ctx context.Context, email string, password str
 	return &user, nil
 }
 
+// GuestCheckout is the resolver for the guestCheckout field.
+func (r *mutationResolver) GuestCheckout(ctx context.Context, email string) (*models.User, error) {
+	email = strings.TrimSpace(email)
+	if email == "" {
+		return nil, errors.New("Please enter your email address")
+	}
+
+	// A guest must never receive a session for an account that already
+	// exists, so this refuses instead of logging in. Exact, case-insensitive
+	// match (not ILIKE, where "_" and "%" in an address would be wildcards).
+	var existing int64
+	if err := r.DB.Model(&models.User{}).Where("LOWER(email) = LOWER(?)", email).Count(&existing).Error; err != nil {
+		return nil, err
+	}
+	if existing > 0 {
+		return nil, errAccountExists
+	}
+
+	// Password is not a valid bcrypt hash, so ComparePassword rejects every
+	// input and login can never succeed. The owner of the address can claim
+	// the account later through "forgot password", which proves email access.
+	user := &models.User{Email: email, Password: guestPasswordPlaceholder}
+
+	tx := r.DB.Begin()
+	if tx.Error != nil {
+		return nil, tx.Error
+	}
+
+	if err := tx.Create(user).Error; err != nil {
+		tx.Rollback()
+		// Lost a race with another request for the same address.
+		if strings.Contains(err.Error(), "duplicate key") {
+			return nil, errAccountExists
+		}
+		return nil, err
+	}
+
+	token, err := models.GenerateToken(tx, user.ID, tokenDaysValid)
+	if err != nil {
+		tx.Rollback()
+		return nil, err
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		return nil, err
+	}
+
+	user.Tokens = []models.Token{*token}
+	setToken(ctx, token.Value)
+
+	return user, nil
+}
+
+const guestPasswordPlaceholder = "!guest-checkout-no-password"
+
+var errAccountExists = errors.New("This email already has an account. Please log in, or use Forgot Password to set a password.")
+
 // ChangeEmail is the resolver for the changeEmail field.
 func (r *mutationResolver) ChangeEmail(ctx context.Context, email string) (*models.User, error) {
 	user, err := requireUser(ctx)

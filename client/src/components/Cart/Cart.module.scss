@@ -46,10 +46,14 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.5rem 0;
+  min-height: 1.5rem;
+  cursor: pointer;
 
+  // Small box; the label around it keeps the click target at 24px or more.
   input {
-    width: 1.5rem;
-    height: 1.5rem;
+    width: 1rem;
+    height: 1rem;
     margin: 0;
+    cursor: pointer;
   }
 }

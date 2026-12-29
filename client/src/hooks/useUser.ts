@@ -146,6 +146,6 @@ export const useMeQuery = (options?: OperationVariables) => {
 };
 
 export const useUser = () => {
-  const { data, refetch } = useMeQuery();
-  return { user: data?.me, refetch };
+  const { data, loading, refetch } = useMeQuery();
+  return { user: data?.me, loading, refetch };
 };

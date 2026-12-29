@@ -3,10 +3,10 @@ import { useRouter } from "next/router";
 import { FC, FormEvent, useEffect, useRef, useState } from "react";
 import { useAddresses } from "../../hooks/useAddresses";
 import { useForm } from "../../hooks/useForm";
-import { useIsAuth } from "../../hooks/useIsAuth";
 import { useUser } from "../../hooks/useUser";
 import Button, { ClickStateRef } from "../Button";
 import Cart from "../Cart";
+import GuestCheckoutForm from "../GuestCheckoutForm";
 import Input from "../Input";
 import Selectable from "../Selectable";
 import {
@@ -110,8 +110,8 @@ const CLIENT_SECRET = gql`
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_KEY as string);
 
 const Checkout: FC<Props> = () => {
-  useIsAuth();
-  const { refetch, user } = useUser();
+  // No forced login: a shopper without an account gets the guest form.
+  const { refetch, user, loading: userLoading } = useUser();
   const [showAddressForm, setShowAddressForm] = useState(false);
   const { totalCost } = useCart();
   const { query } = useRouter();
@@ -145,7 +145,13 @@ const Checkout: FC<Props> = () => {
         />
       )}
 
-      {clientSecret ? (
+      {!user ? (
+        userLoading ? (
+          <Loader />
+        ) : (
+          <GuestCheckoutForm />
+        )
+      ) : clientSecret ? (
         <Elements
           stripe={stripePromise}
           options={{

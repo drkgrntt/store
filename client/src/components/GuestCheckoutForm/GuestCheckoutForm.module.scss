@@ -1,0 +1,22 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.note {
+  margin: 0;
+  color: var(--dark-grey);
+}
+
+.alternatives {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+
+  a {
+    color: var(--dark-grey);
+  }
+}
