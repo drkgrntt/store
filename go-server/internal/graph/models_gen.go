@@ -35,3 +35,37 @@ type ProductPage struct {
 
 type Query struct {
 }
+
+type SalesFunnel struct {
+	ProductViews  float64 `json:"productViews"`
+	CartOpens     float64 `json:"cartOpens"`
+	CheckoutOpens float64 `json:"checkoutOpens"`
+	Orders        float64 `json:"orders"`
+}
+
+type SalesMonth struct {
+	Month        string  `json:"month"`
+	Orders       float64 `json:"orders"`
+	ProductSales float64 `json:"productSales"`
+	Shipping     float64 `json:"shipping"`
+}
+
+type SalesProduct struct {
+	ProductID    string  `json:"productId"`
+	Title        string  `json:"title"`
+	Units        float64 `json:"units"`
+	ProductSales float64 `json:"productSales"`
+}
+
+type SalesSource struct {
+	Source   string  `json:"source"`
+	Visits   float64 `json:"visits"`
+	Visitors float64 `json:"visitors"`
+}
+
+type SalesSummary struct {
+	Monthly     []*SalesMonth   `json:"monthly"`
+	TopProducts []*SalesProduct `json:"topProducts"`
+	Sources     []*SalesSource  `json:"sources"`
+	Funnel      *SalesFunnel    `json:"funnel"`
+}

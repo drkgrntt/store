@@ -120,7 +120,7 @@ type ComplexityRoot struct {
 		Login                  func(childComplexity int, email string, password string) int
 		Logout                 func(childComplexity int) int
 		LogoutEverywhere       func(childComplexity int) int
-		Ping                   func(childComplexity int, path string) int
+		Ping                   func(childComplexity int, path string, referrer *string) int
 		PlaceOrder             func(childComplexity int, addressID string, clientSecret string, notes *string, dryRun *bool, localDelivery *bool) int
 		Register               func(childComplexity int, email string, password string) int
 		RemoveFromCart         func(childComplexity int, productID string) int
@@ -218,6 +218,41 @@ type ComplexityRoot struct {
 		PaymentSucceeded     func(childComplexity int, clientSecret string) int
 		Product              func(childComplexity int, id string, active *bool) int
 		Products             func(childComplexity int, page *float64, perPage *float64, active *bool, search *string, tagSearch *bool) int
+		SalesSummary         func(childComplexity int, from string, to string) int
+	}
+
+	SalesFunnel struct {
+		CartOpens     func(childComplexity int) int
+		CheckoutOpens func(childComplexity int) int
+		Orders        func(childComplexity int) int
+		ProductViews  func(childComplexity int) int
+	}
+
+	SalesMonth struct {
+		Month        func(childComplexity int) int
+		Orders       func(childComplexity int) int
+		ProductSales func(childComplexity int) int
+		Shipping     func(childComplexity int) int
+	}
+
+	SalesProduct struct {
+		ProductID    func(childComplexity int) int
+		ProductSales func(childComplexity int) int
+		Title        func(childComplexity int) int
+		Units        func(childComplexity int) int
+	}
+
+	SalesSource struct {
+		Source   func(childComplexity int) int
+		Visitors func(childComplexity int) int
+		Visits   func(childComplexity int) int
+	}
+
+	SalesSummary struct {
+		Funnel      func(childComplexity int) int
+		Monthly     func(childComplexity int) int
+		Sources     func(childComplexity int) int
+		TopProducts func(childComplexity int) int
 	}
 
 	Token struct {
@@ -283,7 +318,7 @@ type MutationResolver interface {
 	CreateContent(ctx context.Context, detail string, title *string) (*models.Content, error)
 	UpdateContent(ctx context.Context, id string, title *string, detail *string) (*models.Content, error)
 	DeleteContent(ctx context.Context, id string) (bool, error)
-	Ping(ctx context.Context, path string) (string, error)
+	Ping(ctx context.Context, path string, referrer *string) (string, error)
 	DeleteImage(ctx context.Context, id string) (bool, error)
 	AttachImage(ctx context.Context, productID string, url string, primary bool, title *string, description *string) (*models.ProductImage, error)
 	DetachImage(ctx context.Context, id string) (bool, error)
@@ -336,6 +371,7 @@ type QueryResolver interface {
 	PaymentSucceeded(ctx context.Context, clientSecret string) (bool, error)
 	Products(ctx context.Context, page *float64, perPage *float64, active *bool, search *string, tagSearch *bool) (*ProductPage, error)
 	Product(ctx context.Context, id string, active *bool) (*models.Product, error)
+	SalesSummary(ctx context.Context, from string, to string) (*SalesSummary, error)
 }
 type UserResolver interface {
 	Tokens(ctx context.Context, obj *models.User) ([]*models.Token, error)
@@ -811,7 +847,7 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 			return 0, false
 		}
 
-		return e.complexity.Mutation.Ping(childComplexity, args["path"].(string)), true
+		return e.complexity.Mutation.Ping(childComplexity, args["path"].(string), args["referrer"].(*string)), true
 
 	case "Mutation.placeOrder":
 		if e.complexity.Mutation.PlaceOrder == nil {
@@ -1445,6 +1481,151 @@ func (e *executableSchema) Complexity(typeName, field string, childComplexity in
 
 		return e.complexity.Query.Products(childComplexity, args["page"].(*float64), args["perPage"].(*float64), args["active"].(*bool), args["search"].(*string), args["tagSearch"].(*bool)), true
 
+	case "Query.salesSummary":
+		if e.complexity.Query.SalesSummary == nil {
+			break
+		}
+
+		args, err := ec.field_Query_salesSummary_args(context.TODO(), rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.complexity.Query.SalesSummary(childComplexity, args["from"].(string), args["to"].(string)), true
+
+	case "SalesFunnel.cartOpens":
+		if e.complexity.SalesFunnel.CartOpens == nil {
+			break
+		}
+
+		return e.complexity.SalesFunnel.CartOpens(childComplexity), true
+
+	case "SalesFunnel.checkoutOpens":
+		if e.complexity.SalesFunnel.CheckoutOpens == nil {
+			break
+		}
+
+		return e.complexity.SalesFunnel.CheckoutOpens(childComplexity), true
+
+	case "SalesFunnel.orders":
+		if e.complexity.SalesFunnel.Orders == nil {
+			break
+		}
+
+		return e.complexity.SalesFunnel.Orders(childComplexity), true
+
+	case "SalesFunnel.productViews":
+		if e.complexity.SalesFunnel.ProductViews == nil {
+			break
+		}
+
+		return e.complexity.SalesFunnel.ProductViews(childComplexity), true
+
+	case "SalesMonth.month":
+		if e.complexity.SalesMonth.Month == nil {
+			break
+		}
+
+		return e.complexity.SalesMonth.Month(childComplexity), true
+
+	case "SalesMonth.orders":
+		if e.complexity.SalesMonth.Orders == nil {
+			break
+		}
+
+		return e.complexity.SalesMonth.Orders(childComplexity), true
+
+	case "SalesMonth.productSales":
+		if e.complexity.SalesMonth.ProductSales == nil {
+			break
+		}
+
+		return e.complexity.SalesMonth.ProductSales(childComplexity), true
+
+	case "SalesMonth.shipping":
+		if e.complexity.SalesMonth.Shipping == nil {
+			break
+		}
+
+		return e.complexity.SalesMonth.Shipping(childComplexity), true
+
+	case "SalesProduct.productId":
+		if e.complexity.SalesProduct.ProductID == nil {
+			break
+		}
+
+		return e.complexity.SalesProduct.ProductID(childComplexity), true
+
+	case "SalesProduct.productSales":
+		if e.complexity.SalesProduct.ProductSales == nil {
+			break
+		}
+
+		return e.complexity.SalesProduct.ProductSales(childComplexity), true
+
+	case "SalesProduct.title":
+		if e.complexity.SalesProduct.Title == nil {
+			break
+		}
+
+		return e.complexity.SalesProduct.Title(childComplexity), true
+
+	case "SalesProduct.units":
+		if e.complexity.SalesProduct.Units == nil {
+			break
+		}
+
+		return e.complexity.SalesProduct.Units(childComplexity), true
+
+	case "SalesSource.source":
+		if e.complexity.SalesSource.Source == nil {
+			break
+		}
+
+		return e.complexity.SalesSource.Source(childComplexity), true
+
+	case "SalesSource.visitors":
+		if e.complexity.SalesSource.Visitors == nil {
+			break
+		}
+
+		return e.complexity.SalesSource.Visitors(childComplexity), true
+
+	case "SalesSource.visits":
+		if e.complexity.SalesSource.Visits == nil {
+			break
+		}
+
+		return e.complexity.SalesSource.Visits(childComplexity), true
+
+	case "SalesSummary.funnel":
+		if e.complexity.SalesSummary.Funnel == nil {
+			break
+		}
+
+		return e.complexity.SalesSummary.Funnel(childComplexity), true
+
+	case "SalesSummary.monthly":
+		if e.complexity.SalesSummary.Monthly == nil {
+			break
+		}
+
+		return e.complexity.SalesSummary.Monthly(childComplexity), true
+
+	case "SalesSummary.sources":
+		if e.complexity.SalesSummary.Sources == nil {
+			break
+		}
+
+		return e.complexity.SalesSummary.Sources(childComplexity), true
+
+	case "SalesSummary.topProducts":
+		if e.complexity.SalesSummary.TopProducts == nil {
+			break
+		}
+
+		return e.complexity.SalesSummary.TopProducts(childComplexity), true
+
 	case "Token.createdAt":
 		if e.complexity.Token.CreatedAt == nil {
 			break
@@ -1695,7 +1876,7 @@ func (ec *executionContext) introspectType(name string) (*introspection.Type, er
 	return introspection.WrapTypeFromDef(ec.Schema(), ec.Schema().Types[name]), nil
 }
 
-//go:embed "schema/address.graphqls" "schema/cart.graphqls" "schema/category.graphqls" "schema/content.graphqls" "schema/general.graphqls" "schema/image.graphqls" "schema/order.graphqls" "schema/product.graphqls" "schema/root.graphqls" "schema/user.graphqls"
+//go:embed "schema/address.graphqls" "schema/cart.graphqls" "schema/category.graphqls" "schema/content.graphqls" "schema/general.graphqls" "schema/image.graphqls" "schema/order.graphqls" "schema/product.graphqls" "schema/root.graphqls" "schema/sales.graphqls" "schema/user.graphqls"
 var sourcesFS embed.FS
 
 func sourceData(filename string) string {
@@ -1716,6 +1897,7 @@ var sources = []*ast.Source{
 	{Name: "schema/order.graphqls", Input: sourceData("schema/order.graphqls"), BuiltIn: false},
 	{Name: "schema/product.graphqls", Input: sourceData("schema/product.graphqls"), BuiltIn: false},
 	{Name: "schema/root.graphqls", Input: sourceData("schema/root.graphqls"), BuiltIn: false},
+	{Name: "schema/sales.graphqls", Input: sourceData("schema/sales.graphqls"), BuiltIn: false},
 	{Name: "schema/user.graphqls", Input: sourceData("schema/user.graphqls"), BuiltIn: false},
 }
 var parsedSchema = gqlparser.MustLoadSchema(sources...)
@@ -2210,6 +2392,15 @@ func (ec *executionContext) field_Mutation_ping_args(ctx context.Context, rawArg
 		}
 	}
 	args["path"] = arg0
+	var arg1 *string
+	if tmp, ok := rawArgs["referrer"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("referrer"))
+		arg1, err = ec.unmarshalOString2ᚖstring(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["referrer"] = arg1
 	return args, nil
 }
 
@@ -2867,6 +3058,30 @@ func (ec *executionContext) field_Query_products_args(ctx context.Context, rawAr
 		}
 	}
 	args["tagSearch"] = arg4
+	return args, nil
+}
+
+func (ec *executionContext) field_Query_salesSummary_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+	var err error
+	args := map[string]interface{}{}
+	var arg0 string
+	if tmp, ok := rawArgs["from"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("from"))
+		arg0, err = ec.unmarshalNString2string(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["from"] = arg0
+	var arg1 string
+	if tmp, ok := rawArgs["to"]; ok {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("to"))
+		arg1, err = ec.unmarshalNString2string(ctx, tmp)
+		if err != nil {
+			return nil, err
+		}
+	}
+	args["to"] = arg1
 	return args, nil
 }
 
@@ -5543,7 +5758,7 @@ func (ec *executionContext) _Mutation_ping(ctx context.Context, field graphql.Co
 	}()
 	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
 		ctx = rctx // use context from middleware stack in children
-		return ec.resolvers.Mutation().Ping(rctx, fc.Args["path"].(string))
+		return ec.resolvers.Mutation().Ping(rctx, fc.Args["path"].(string), fc.Args["referrer"].(*string))
 	})
 	if err != nil {
 		ec.Error(ctx, err)
@@ -9652,6 +9867,71 @@ func (ec *executionContext) fieldContext_Query_product(ctx context.Context, fiel
 	return fc, nil
 }
 
+func (ec *executionContext) _Query_salesSummary(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_Query_salesSummary(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return ec.resolvers.Query().SalesSummary(rctx, fc.Args["from"].(string), fc.Args["to"].(string))
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(*SalesSummary)
+	fc.Result = res
+	return ec.marshalNSalesSummary2ᚖstoreapiᚋinternalᚋgraphᚐSalesSummary(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_Query_salesSummary(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "monthly":
+				return ec.fieldContext_SalesSummary_monthly(ctx, field)
+			case "topProducts":
+				return ec.fieldContext_SalesSummary_topProducts(ctx, field)
+			case "sources":
+				return ec.fieldContext_SalesSummary_sources(ctx, field)
+			case "funnel":
+				return ec.fieldContext_SalesSummary_funnel(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type SalesSummary", field.Name)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_salesSummary_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Query___type(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	fc, err := ec.fieldContext_Query___type(ctx, field)
 	if err != nil {
@@ -9776,6 +10056,880 @@ func (ec *executionContext) fieldContext_Query___schema(_ context.Context, field
 				return ec.fieldContext___Schema_directives(ctx, field)
 			}
 			return nil, fmt.Errorf("no field named %q was found under type __Schema", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SalesFunnel_productViews(ctx context.Context, field graphql.CollectedField, obj *SalesFunnel) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SalesFunnel_productViews(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ProductViews, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(float64)
+	fc.Result = res
+	return ec.marshalNFloat2float64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SalesFunnel_productViews(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SalesFunnel",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SalesFunnel_cartOpens(ctx context.Context, field graphql.CollectedField, obj *SalesFunnel) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SalesFunnel_cartOpens(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.CartOpens, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(float64)
+	fc.Result = res
+	return ec.marshalNFloat2float64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SalesFunnel_cartOpens(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SalesFunnel",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SalesFunnel_checkoutOpens(ctx context.Context, field graphql.CollectedField, obj *SalesFunnel) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SalesFunnel_checkoutOpens(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.CheckoutOpens, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(float64)
+	fc.Result = res
+	return ec.marshalNFloat2float64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SalesFunnel_checkoutOpens(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SalesFunnel",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SalesFunnel_orders(ctx context.Context, field graphql.CollectedField, obj *SalesFunnel) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SalesFunnel_orders(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Orders, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(float64)
+	fc.Result = res
+	return ec.marshalNFloat2float64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SalesFunnel_orders(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SalesFunnel",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SalesMonth_month(ctx context.Context, field graphql.CollectedField, obj *SalesMonth) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SalesMonth_month(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Month, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SalesMonth_month(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SalesMonth",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SalesMonth_orders(ctx context.Context, field graphql.CollectedField, obj *SalesMonth) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SalesMonth_orders(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Orders, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(float64)
+	fc.Result = res
+	return ec.marshalNFloat2float64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SalesMonth_orders(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SalesMonth",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SalesMonth_productSales(ctx context.Context, field graphql.CollectedField, obj *SalesMonth) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SalesMonth_productSales(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ProductSales, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(float64)
+	fc.Result = res
+	return ec.marshalNFloat2float64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SalesMonth_productSales(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SalesMonth",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SalesMonth_shipping(ctx context.Context, field graphql.CollectedField, obj *SalesMonth) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SalesMonth_shipping(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Shipping, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(float64)
+	fc.Result = res
+	return ec.marshalNFloat2float64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SalesMonth_shipping(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SalesMonth",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SalesProduct_productId(ctx context.Context, field graphql.CollectedField, obj *SalesProduct) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SalesProduct_productId(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ProductID, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SalesProduct_productId(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SalesProduct",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SalesProduct_title(ctx context.Context, field graphql.CollectedField, obj *SalesProduct) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SalesProduct_title(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Title, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SalesProduct_title(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SalesProduct",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SalesProduct_units(ctx context.Context, field graphql.CollectedField, obj *SalesProduct) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SalesProduct_units(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Units, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(float64)
+	fc.Result = res
+	return ec.marshalNFloat2float64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SalesProduct_units(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SalesProduct",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SalesProduct_productSales(ctx context.Context, field graphql.CollectedField, obj *SalesProduct) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SalesProduct_productSales(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.ProductSales, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(float64)
+	fc.Result = res
+	return ec.marshalNFloat2float64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SalesProduct_productSales(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SalesProduct",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SalesSource_source(ctx context.Context, field graphql.CollectedField, obj *SalesSource) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SalesSource_source(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Source, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(string)
+	fc.Result = res
+	return ec.marshalNString2string(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SalesSource_source(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SalesSource",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type String does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SalesSource_visits(ctx context.Context, field graphql.CollectedField, obj *SalesSource) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SalesSource_visits(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Visits, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(float64)
+	fc.Result = res
+	return ec.marshalNFloat2float64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SalesSource_visits(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SalesSource",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SalesSource_visitors(ctx context.Context, field graphql.CollectedField, obj *SalesSource) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SalesSource_visitors(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Visitors, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(float64)
+	fc.Result = res
+	return ec.marshalNFloat2float64(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SalesSource_visitors(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SalesSource",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return nil, errors.New("field of type Float does not have child fields")
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SalesSummary_monthly(ctx context.Context, field graphql.CollectedField, obj *SalesSummary) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SalesSummary_monthly(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Monthly, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.([]*SalesMonth)
+	fc.Result = res
+	return ec.marshalNSalesMonth2ᚕᚖstoreapiᚋinternalᚋgraphᚐSalesMonthᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SalesSummary_monthly(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SalesSummary",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "month":
+				return ec.fieldContext_SalesMonth_month(ctx, field)
+			case "orders":
+				return ec.fieldContext_SalesMonth_orders(ctx, field)
+			case "productSales":
+				return ec.fieldContext_SalesMonth_productSales(ctx, field)
+			case "shipping":
+				return ec.fieldContext_SalesMonth_shipping(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type SalesMonth", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SalesSummary_topProducts(ctx context.Context, field graphql.CollectedField, obj *SalesSummary) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SalesSummary_topProducts(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.TopProducts, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.([]*SalesProduct)
+	fc.Result = res
+	return ec.marshalNSalesProduct2ᚕᚖstoreapiᚋinternalᚋgraphᚐSalesProductᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SalesSummary_topProducts(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SalesSummary",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "productId":
+				return ec.fieldContext_SalesProduct_productId(ctx, field)
+			case "title":
+				return ec.fieldContext_SalesProduct_title(ctx, field)
+			case "units":
+				return ec.fieldContext_SalesProduct_units(ctx, field)
+			case "productSales":
+				return ec.fieldContext_SalesProduct_productSales(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type SalesProduct", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SalesSummary_sources(ctx context.Context, field graphql.CollectedField, obj *SalesSummary) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SalesSummary_sources(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Sources, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.([]*SalesSource)
+	fc.Result = res
+	return ec.marshalNSalesSource2ᚕᚖstoreapiᚋinternalᚋgraphᚐSalesSourceᚄ(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SalesSummary_sources(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SalesSummary",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "source":
+				return ec.fieldContext_SalesSource_source(ctx, field)
+			case "visits":
+				return ec.fieldContext_SalesSource_visits(ctx, field)
+			case "visitors":
+				return ec.fieldContext_SalesSource_visitors(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type SalesSource", field.Name)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SalesSummary_funnel(ctx context.Context, field graphql.CollectedField, obj *SalesSummary) (ret graphql.Marshaler) {
+	fc, err := ec.fieldContext_SalesSummary_funnel(ctx, field)
+	if err != nil {
+		return graphql.Null
+	}
+	ctx = graphql.WithFieldContext(ctx, fc)
+	defer func() {
+		if r := recover(); r != nil {
+			ec.Error(ctx, ec.Recover(ctx, r))
+			ret = graphql.Null
+		}
+	}()
+	resTmp, err := ec.ResolverMiddleware(ctx, func(rctx context.Context) (interface{}, error) {
+		ctx = rctx // use context from middleware stack in children
+		return obj.Funnel, nil
+	})
+	if err != nil {
+		ec.Error(ctx, err)
+		return graphql.Null
+	}
+	if resTmp == nil {
+		if !graphql.HasFieldError(ctx, fc) {
+			ec.Errorf(ctx, "must not be null")
+		}
+		return graphql.Null
+	}
+	res := resTmp.(*SalesFunnel)
+	fc.Result = res
+	return ec.marshalNSalesFunnel2ᚖstoreapiᚋinternalᚋgraphᚐSalesFunnel(ctx, field.Selections, res)
+}
+
+func (ec *executionContext) fieldContext_SalesSummary_funnel(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SalesSummary",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			switch field.Name {
+			case "productViews":
+				return ec.fieldContext_SalesFunnel_productViews(ctx, field)
+			case "cartOpens":
+				return ec.fieldContext_SalesFunnel_cartOpens(ctx, field)
+			case "checkoutOpens":
+				return ec.fieldContext_SalesFunnel_checkoutOpens(ctx, field)
+			case "orders":
+				return ec.fieldContext_SalesFunnel_orders(ctx, field)
+			}
+			return nil, fmt.Errorf("no field named %q was found under type SalesFunnel", field.Name)
 		},
 	}
 	return fc, nil
@@ -14582,6 +15736,28 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 			}
 
 			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+		case "salesSummary":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_salesSummary(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
 		case "__type":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Query___type(ctx, field)
@@ -14590,6 +15766,271 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Query___schema(ctx, field)
 			})
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var salesFunnelImplementors = []string{"SalesFunnel"}
+
+func (ec *executionContext) _SalesFunnel(ctx context.Context, sel ast.SelectionSet, obj *SalesFunnel) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, salesFunnelImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("SalesFunnel")
+		case "productViews":
+			out.Values[i] = ec._SalesFunnel_productViews(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "cartOpens":
+			out.Values[i] = ec._SalesFunnel_cartOpens(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "checkoutOpens":
+			out.Values[i] = ec._SalesFunnel_checkoutOpens(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "orders":
+			out.Values[i] = ec._SalesFunnel_orders(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var salesMonthImplementors = []string{"SalesMonth"}
+
+func (ec *executionContext) _SalesMonth(ctx context.Context, sel ast.SelectionSet, obj *SalesMonth) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, salesMonthImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("SalesMonth")
+		case "month":
+			out.Values[i] = ec._SalesMonth_month(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "orders":
+			out.Values[i] = ec._SalesMonth_orders(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "productSales":
+			out.Values[i] = ec._SalesMonth_productSales(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "shipping":
+			out.Values[i] = ec._SalesMonth_shipping(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var salesProductImplementors = []string{"SalesProduct"}
+
+func (ec *executionContext) _SalesProduct(ctx context.Context, sel ast.SelectionSet, obj *SalesProduct) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, salesProductImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("SalesProduct")
+		case "productId":
+			out.Values[i] = ec._SalesProduct_productId(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "title":
+			out.Values[i] = ec._SalesProduct_title(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "units":
+			out.Values[i] = ec._SalesProduct_units(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "productSales":
+			out.Values[i] = ec._SalesProduct_productSales(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var salesSourceImplementors = []string{"SalesSource"}
+
+func (ec *executionContext) _SalesSource(ctx context.Context, sel ast.SelectionSet, obj *SalesSource) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, salesSourceImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("SalesSource")
+		case "source":
+			out.Values[i] = ec._SalesSource_source(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "visits":
+			out.Values[i] = ec._SalesSource_visits(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "visitors":
+			out.Values[i] = ec._SalesSource_visitors(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.deferred, int32(len(deferred)))
+
+	for label, dfs := range deferred {
+		ec.processDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var salesSummaryImplementors = []string{"SalesSummary"}
+
+func (ec *executionContext) _SalesSummary(ctx context.Context, sel ast.SelectionSet, obj *SalesSummary) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, salesSummaryImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("SalesSummary")
+		case "monthly":
+			out.Values[i] = ec._SalesSummary_monthly(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "topProducts":
+			out.Values[i] = ec._SalesSummary_topProducts(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "sources":
+			out.Values[i] = ec._SalesSummary_sources(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "funnel":
+			out.Values[i] = ec._SalesSummary_funnel(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -15947,6 +17388,192 @@ func (ec *executionContext) marshalNProductPage2ᚖstoreapiᚋinternalᚋgraph�
 		return graphql.Null
 	}
 	return ec._ProductPage(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNSalesFunnel2ᚖstoreapiᚋinternalᚋgraphᚐSalesFunnel(ctx context.Context, sel ast.SelectionSet, v *SalesFunnel) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._SalesFunnel(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNSalesMonth2ᚕᚖstoreapiᚋinternalᚋgraphᚐSalesMonthᚄ(ctx context.Context, sel ast.SelectionSet, v []*SalesMonth) graphql.Marshaler {
+	ret := make(graphql.Array, len(v))
+	var wg sync.WaitGroup
+	isLen1 := len(v) == 1
+	if !isLen1 {
+		wg.Add(len(v))
+	}
+	for i := range v {
+		i := i
+		fc := &graphql.FieldContext{
+			Index:  &i,
+			Result: &v[i],
+		}
+		ctx := graphql.WithFieldContext(ctx, fc)
+		f := func(i int) {
+			defer func() {
+				if r := recover(); r != nil {
+					ec.Error(ctx, ec.Recover(ctx, r))
+					ret = nil
+				}
+			}()
+			if !isLen1 {
+				defer wg.Done()
+			}
+			ret[i] = ec.marshalNSalesMonth2ᚖstoreapiᚋinternalᚋgraphᚐSalesMonth(ctx, sel, v[i])
+		}
+		if isLen1 {
+			f(i)
+		} else {
+			go f(i)
+		}
+
+	}
+	wg.Wait()
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNSalesMonth2ᚖstoreapiᚋinternalᚋgraphᚐSalesMonth(ctx context.Context, sel ast.SelectionSet, v *SalesMonth) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._SalesMonth(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNSalesProduct2ᚕᚖstoreapiᚋinternalᚋgraphᚐSalesProductᚄ(ctx context.Context, sel ast.SelectionSet, v []*SalesProduct) graphql.Marshaler {
+	ret := make(graphql.Array, len(v))
+	var wg sync.WaitGroup
+	isLen1 := len(v) == 1
+	if !isLen1 {
+		wg.Add(len(v))
+	}
+	for i := range v {
+		i := i
+		fc := &graphql.FieldContext{
+			Index:  &i,
+			Result: &v[i],
+		}
+		ctx := graphql.WithFieldContext(ctx, fc)
+		f := func(i int) {
+			defer func() {
+				if r := recover(); r != nil {
+					ec.Error(ctx, ec.Recover(ctx, r))
+					ret = nil
+				}
+			}()
+			if !isLen1 {
+				defer wg.Done()
+			}
+			ret[i] = ec.marshalNSalesProduct2ᚖstoreapiᚋinternalᚋgraphᚐSalesProduct(ctx, sel, v[i])
+		}
+		if isLen1 {
+			f(i)
+		} else {
+			go f(i)
+		}
+
+	}
+	wg.Wait()
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNSalesProduct2ᚖstoreapiᚋinternalᚋgraphᚐSalesProduct(ctx context.Context, sel ast.SelectionSet, v *SalesProduct) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._SalesProduct(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNSalesSource2ᚕᚖstoreapiᚋinternalᚋgraphᚐSalesSourceᚄ(ctx context.Context, sel ast.SelectionSet, v []*SalesSource) graphql.Marshaler {
+	ret := make(graphql.Array, len(v))
+	var wg sync.WaitGroup
+	isLen1 := len(v) == 1
+	if !isLen1 {
+		wg.Add(len(v))
+	}
+	for i := range v {
+		i := i
+		fc := &graphql.FieldContext{
+			Index:  &i,
+			Result: &v[i],
+		}
+		ctx := graphql.WithFieldContext(ctx, fc)
+		f := func(i int) {
+			defer func() {
+				if r := recover(); r != nil {
+					ec.Error(ctx, ec.Recover(ctx, r))
+					ret = nil
+				}
+			}()
+			if !isLen1 {
+				defer wg.Done()
+			}
+			ret[i] = ec.marshalNSalesSource2ᚖstoreapiᚋinternalᚋgraphᚐSalesSource(ctx, sel, v[i])
+		}
+		if isLen1 {
+			f(i)
+		} else {
+			go f(i)
+		}
+
+	}
+	wg.Wait()
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNSalesSource2ᚖstoreapiᚋinternalᚋgraphᚐSalesSource(ctx context.Context, sel ast.SelectionSet, v *SalesSource) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._SalesSource(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNSalesSummary2storeapiᚋinternalᚋgraphᚐSalesSummary(ctx context.Context, sel ast.SelectionSet, v SalesSummary) graphql.Marshaler {
+	return ec._SalesSummary(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNSalesSummary2ᚖstoreapiᚋinternalᚋgraphᚐSalesSummary(ctx context.Context, sel ast.SelectionSet, v *SalesSummary) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			ec.Errorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._SalesSummary(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalNString2string(ctx context.Context, v interface{}) (string, error) {

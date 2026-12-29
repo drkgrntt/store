@@ -11,6 +11,7 @@ import {
   FaPenNib,
   FaShoppingCart,
   FaPlus,
+  FaChartLine,
   FaCogs,
   FaAddressCard,
   FaQuestion,
@@ -211,6 +212,12 @@ const NavMenu: FC<Props> = () => {
                   href="/admin"
                 >
                   <FaCogs aria-hidden="true" /> Admin
+                </NavLink>
+                <NavLink
+                  onClick={closeMenu}
+                  href="/admin/sales"
+                >
+                  <FaChartLine aria-hidden="true" /> Sales
                 </NavLink>
               </>
             )}

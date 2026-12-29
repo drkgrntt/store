@@ -30,6 +30,13 @@ type Analytic struct {
 	// since both columns are always filtered together here.
 	Modal   string `gorm:"index:idx_analytics_modal_lookup,priority:1"`
 	ModalID string `gorm:"index:idx_analytics_modal_lookup,priority:2"`
+	// Referrer is only the host of the page that sent the visitor ("pinterest.com"),
+	// never the full URL, so a path or query string can't be stored by accident.
+	Referrer string
+	// Landing is true for the first ping of a page load, the only one that can
+	// know where the visitor came from. The sales view counts traffic sources
+	// from these rows alone, so later pings in a visit don't all read "direct".
+	Landing bool
 	Token   string
 	UserID  string
 	Query   datatypes.JSON `gorm:"type:jsonb"`

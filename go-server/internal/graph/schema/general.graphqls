@@ -1,5 +1,7 @@
 # Ported from server/src/resolvers/general.ts. Analytic itself is never a
 # GraphQL type on the Node side (no @ObjectType()) — ping just writes one.
 extend type Mutation {
-  ping(path: String!): String!
+  # referrer: the page's document.referrer on the first ping of a page load
+  # ("" when direct); omitted on later pings. Only its host is stored.
+  ping(path: String!, referrer: String): String!
 }

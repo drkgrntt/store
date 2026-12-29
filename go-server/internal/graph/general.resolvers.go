@@ -16,7 +16,7 @@ import (
 )
 
 // Ping is the resolver for the ping field. Matches GeneralResolver.ping in server/src/resolvers/general.ts: logs an Analytic row (skipped for known bots), always returns "pong".
-func (r *mutationResolver) Ping(ctx context.Context, path string) (string, error) {
+func (r *mutationResolver) Ping(ctx context.Context, path string, referrer *string) (string, error) {
 	c := fiberCtx(ctx)
 
 	var userAgent, origin, xForwardedFor, remoteAddr string
@@ -52,6 +52,8 @@ func (r *mutationResolver) Ping(ctx context.Context, path string) (string, error
 	}
 
 	analytic := &models.Analytic{
+		Referrer:  referrerHost(referrer),
+		Landing:   referrer != nil,
 		IP:        ip,
 		UserAgent: userAgent,
 		Page:      parsed.Path,
@@ -70,4 +72,22 @@ func (r *mutationResolver) Ping(ctx context.Context, path string) (string, error
 	}
 
 	return "pong", nil
+}
+
+// referrerHost reduces the browser's document.referrer to just its host
+// ("pinterest.com"): no path, query string or fragment is kept, and junk
+// stores nothing. nil means a later ping in the same visit.
+func referrerHost(referrer *string) string {
+	if referrer == nil || *referrer == "" {
+		return ""
+	}
+	u, err := url.Parse(*referrer)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") {
+		return ""
+	}
+	host := strings.TrimPrefix(strings.ToLower(u.Hostname()), "www.")
+	if len(host) > 255 {
+		return ""
+	}
+	return host
 }

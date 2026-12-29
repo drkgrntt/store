@@ -1,0 +1,44 @@
+# Admin-only sales summary. Money is in cents (Float, like the rest of the
+# schema). Dates are plain "YYYY-MM-DD" strings, both ends inclusive.
+type SalesMonth {
+  month: String!
+  orders: Float!
+  # Product sales only: shipping and tax are not included.
+  productSales: Float!
+  shipping: Float!
+}
+
+type SalesProduct {
+  productId: String!
+  title: String!
+  units: Float!
+  productSales: Float!
+}
+
+type SalesSource {
+  source: String!
+  # Page loads that arrived from this source.
+  visits: Float!
+  # Approximate: distinct IP + browser pairs.
+  visitors: Float!
+}
+
+# Approximate visitors reaching each step (distinct IP + browser pairs), bots
+# excluded, plus the real order count.
+type SalesFunnel {
+  productViews: Float!
+  cartOpens: Float!
+  checkoutOpens: Float!
+  orders: Float!
+}
+
+type SalesSummary {
+  monthly: [SalesMonth!]!
+  topProducts: [SalesProduct!]!
+  sources: [SalesSource!]!
+  funnel: SalesFunnel!
+}
+
+extend type Query {
+  salesSummary(from: String!, to: String!): SalesSummary!
+}

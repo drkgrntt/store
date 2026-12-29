@@ -70,6 +70,19 @@ func AutoMigrate() {
 	if err := dbInstance.DB.AutoMigrate(models.GetModels()...); err != nil {
 		log.Fatal(err)
 	}
+
+	// The admin sales view reads orders and analytics by date range. Base's
+	// created_at has no index tag to hang this on, and without one each of
+	// those queries scans the whole table (analytics holds 57k+ rows and
+	// grows daily). IF NOT EXISTS makes this a no-op after the first boot.
+	for _, stmt := range []string{
+		`CREATE INDEX IF NOT EXISTS idx_analytics_created_at ON analytics (created_at)`,
+		`CREATE INDEX IF NOT EXISTS idx_orders_created_at ON orders (created_at)`,
+	} {
+		if err := dbInstance.DB.Exec(stmt).Error; err != nil {
+			log.Fatal(err)
+		}
+	}
 }
 
 // Health checks the health of the database connection by pinging it.
