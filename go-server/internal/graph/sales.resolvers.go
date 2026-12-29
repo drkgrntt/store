@@ -11,12 +11,11 @@ import (
 )
 
 // SalesSummary is the resolver for the salesSummary field.
-//
-// Admin only. Returns totals, never IP addresses, emails or user ids, so a
-// compromised admin session can't read visitor details from it. Every query
-// is bounded by the date range, and the range is capped, so one request can't
-// scan the whole analytics table.
 func (r *queryResolver) SalesSummary(ctx context.Context, from string, to string) (*SalesSummary, error) {
+	// Admin only. Returns totals, never IP addresses, emails or user ids, so a
+	// compromised admin session can't read visitor details from it. Every query
+	// is bounded by the date range, and the range is capped, so one request can't
+	// scan the whole analytics table.
 	if _, err := requireAdmin(ctx); err != nil {
 		return nil, err
 	}
@@ -115,12 +114,3 @@ func (r *queryResolver) SalesSummary(ctx context.Context, from string, to string
 
 	return out, nil
 }
-
-// salesMaxMonths caps how far apart from and to may be.
-const salesMaxMonths = 24
-
-// salesNotBot keeps analytics rows that look like a person's browser. It's a
-// heuristic on the user agent: blank agents, crawlers, headless browsers,
-// command-line tools and uptime monitors are left out. Filtering happens when
-// reading, so the 57k+ older rows are covered without rewriting them.
-const salesNotBot = `useragent <> '' AND useragent !~* '(bot|crawl|spider|slurp|headless|curl|python|go-http|preview|monitor|kuma|lighthouse|facebookexternalhit)'`

@@ -134,10 +134,6 @@ func (r *mutationResolver) GuestCheckout(ctx context.Context, email string) (*mo
 	return user, nil
 }
 
-const guestPasswordPlaceholder = "!guest-checkout-no-password"
-
-var errAccountExists = errors.New("This email already has an account. Please log in, or use Forgot Password to set a password.")
-
 // ChangeEmail is the resolver for the changeEmail field.
 func (r *mutationResolver) ChangeEmail(ctx context.Context, email string) (*models.User, error) {
 	user, err := requireUser(ctx)
