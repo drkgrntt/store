@@ -211,6 +211,44 @@ func TestSalesSummaryFunnelCountsVisitorsOncePerStep(t *testing.T) {
 	}
 }
 
+// salesAdminHit is a hit made while signed in as the given user.
+func salesAdminHit(t *testing.T, e *Env, at time.Time, u *models.User, ip, ua, modal string) {
+	t.Helper()
+	a := &models.Analytic{IP: ip, UserAgent: ua, Page: "/", Modal: modal, Landing: true, UserID: u.ID, Query: datatypes.JSON(`{}`)}
+	a.CreatedAt = at
+	if err := e.DB.Create(a).Error; err != nil {
+		t.Fatalf("creating analytic: %v", err)
+	}
+}
+
+func TestSalesSummaryIgnoresAdminTraffic(t *testing.T) {
+	e := newEnv(t)
+	admin := e.NewUser("admin@x.com", true)
+	shopper := e.NewUser("shopper@x.com", false)
+	at := day(2026, time.December, 10)
+
+	// The admin browses signed in, and also from the same device before
+	// signing in (those rows carry no user id but are the same visitor).
+	salesAdminHit(t, e, at, admin, "7.7.7.7", realUA, "detail")
+	salesHit(t, e, at, "7.7.7.7", realUA, "cart", "", "")
+	salesHit(t, e, at, "7.7.7.7", realUA, "", "pinterest.com", "")
+	// A signed-in shopper and an anonymous visitor are real traffic.
+	salesAdminHit(t, e, at, shopper, "8.8.8.8", realUA, "detail")
+	salesHit(t, e, at, "5.5.5.5", realUA, "detail", "", "")
+
+	r := salesRange(e, admin, "2026-12-01", "2026-12-31")
+	r.NoErrors(t)
+	if r.Num(t, "salesSummary.funnel.productViews") != 2 ||
+		r.Num(t, "salesSummary.funnel.cartOpens") != 0 {
+		t.Fatalf("admin visitor leaked into the funnel: %s", r.Raw)
+	}
+	for i := 0; i < r.Len(t, "salesSummary.sources"); i++ {
+		if r.Str(t, "salesSummary.sources."+string(rune('0'+i))+".source") == "pinterest.com" {
+			t.Fatalf("admin visit counted as a source: %s", r.Raw)
+		}
+	}
+}
+
 func TestSalesSummaryRejectsBadRanges(t *testing.T) {
 	e := newEnv(t)
 	admin := e.NewUser("admin@x.com", true)

@@ -91,9 +91,9 @@ func (r *queryResolver) SalesSummary(ctx context.Context, from string, to string
 			              THEN 'direct' ELSE referrer END
 			       ) AS source
 			FROM analytics
-			WHERE created_at >= ? AND created_at < ? AND landing AND `+salesNotBot+`
+			WHERE created_at >= ? AND created_at < ? AND landing AND `+salesNotBot+` AND `+salesAdminDevices+`
 		) s
-		GROUP BY source ORDER BY visits DESC, source LIMIT 20`, start, end).Scan(&out.Sources).Error; err != nil {
+		GROUP BY source ORDER BY visits DESC, source LIMIT 20`, start, end, start, end).Scan(&out.Sources).Error; err != nil {
 		return nil, err
 	}
 
@@ -104,7 +104,7 @@ func (r *queryResolver) SalesSummary(ctx context.Context, from string, to string
 		       COUNT(DISTINCT ip || '|' || useragent) FILTER (WHERE modal = 'cart')::float8 AS cart_opens,
 		       COUNT(DISTINCT ip || '|' || useragent) FILTER (WHERE modal = 'checkout')::float8 AS checkout_opens
 		FROM analytics
-		WHERE created_at >= ? AND created_at < ? AND `+salesNotBot, start, end).Scan(out.Funnel).Error; err != nil {
+		WHERE created_at >= ? AND created_at < ? AND `+salesNotBot+` AND `+salesAdminDevices, start, end, start, end).Scan(out.Funnel).Error; err != nil {
 		return nil, err
 	}
 	if err := r.DB.Raw(`SELECT COUNT(*)::float8 FROM orders WHERE created_at >= ? AND created_at < ?`,

@@ -221,7 +221,9 @@ export const ProductList: FC<Props> = ({ adminView, collections, banner }) => {
           )}
         </nav>
       )}
-      <div className={styles.products}>
+      <div
+        className={`${styles.products} ${adminView ? styles.adminGrid : ""}`}
+      >
         {(data || previousData)?.products.edges.map((product) => (
           <ProductListItem key={product.id} product={product} />
         ))}

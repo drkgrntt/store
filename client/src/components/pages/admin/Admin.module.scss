@@ -9,6 +9,15 @@
 
   @media (max-width: 600px) {
     flex-direction: column;
+    // With wrap on, a column's width is the widest thing inside it (the whole
+    // product grid on one row, 1280px), which pushed the page sideways.
+    flex-wrap: nowrap;
+
+    // flex: 1 in a column stretched each block into empty space.
+    & > * {
+      flex: none;
+      min-width: 0;
+    }
   }
 }
 

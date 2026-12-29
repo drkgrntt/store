@@ -31,7 +31,8 @@
 // Same grid as the collection pages.
 .products {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr));
+  // One full-width card per row on phones: two across left each photo small.
+  grid-template-columns: 1fr;
   gap: 1rem;
   max-width: 80rem;
   margin: 0 auto;
@@ -39,6 +40,19 @@
   @media (min-width: 37.5rem) {
     grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
     gap: 1.5rem;
+  }
+}
+
+// The admin list is for scanning and editing, not browsing, so it keeps small
+// cards (two across on a phone, as many as fit on a desktop half-column)
+// instead of the shop's full-width ones.
+.adminGrid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr));
+  gap: 0.75rem;
+
+  @media (min-width: 37.5rem) {
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: 1rem;
   }
 }
 
@@ -184,6 +198,28 @@
     margin: 0;
     padding: 0;
   }
+
+  // On phones the main chips sit in one swipeable row instead of wrapping
+  // into several, so they take a single line of screen. Every chip is still a
+  // real link, reachable by keyboard and screen reader, and the one cut off at
+  // the edge shows there is more to swipe to.
+  & > ul {
+    @media (max-width: 37.49rem) {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      padding-bottom: 0.25rem;
+      // Bleed to the screen edge so the row doesn't look clipped by padding.
+      margin: 0 -2rem;
+      padding-left: 2rem;
+      padding-right: 2rem;
+
+      & > li {
+        flex: 0 0 auto;
+        scroll-snap-align: start;
+      }
+    }
+  }
 }
 
 .moreCollections {
@@ -205,6 +241,16 @@
   padding: 0.6rem 1.1rem;
   min-height: 2.75rem;
   border-radius: 2rem;
+
+  // Smaller on phones: still above the 24px minimum touch target (about 32px
+  // tall) with the gap between chips, but not a thick block each.
+  @media (max-width: 37.49rem) {
+    padding: 0.3rem 0.8rem;
+    min-height: 2rem;
+    font-size: 0.9rem;
+    line-height: 1.3rem;
+    white-space: nowrap;
+  }
   background: rgba(var(--pink-value), 0.4);
   text-decoration: none;
   transition: background 0.2s;

@@ -173,6 +173,39 @@ const ContentForm: FC<Props> = () => {
       ref={formState.formRef}
     >
       <h2>Content</h2>
+      <details className={styles.help} open={!content}>
+        <summary>How content works</summary>
+        <p>
+          The <strong>category</strong> you pick below decides where an entry
+          shows up on the site. An entry with no category doesn&apos;t appear
+          anywhere.
+        </p>
+        <ul>
+          <li>
+            <strong>FAQ</strong>: appears on the FAQ page. Make one entry per
+            question. Title is the question and Details is the answer. Every
+            FAQ entry is listed.
+          </li>
+          <li>
+            <strong>About the Maker</strong>: appears on the About page. Title
+            is the heading and Details is the story. Keep just one entry; if
+            there are several, only the first is shown.
+          </li>
+          <li>
+            <strong>Banner</strong>: appears at the top of the home page, above
+            the products. Title is the big heading and Details is the short line
+            under it (only the first 240 characters show). Keep just one; with
+            none, the site shows its usual heading. Handy for seasonal messages
+            like a Valentine&apos;s sale.
+          </li>
+        </ul>
+        <p>
+          Blank lines in Details are kept. Changes show up on the site as soon
+          as you save. To add a category, type its name (spelled as above) in the
+          Search box under Categories and pick it from the results, or add it
+          if it isn&apos;t listed yet. Click a selected category to remove it.
+        </p>
+      </details>
       <Input formState={formState} name="title" label="Title" />
       <Input
         formState={formState}

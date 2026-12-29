@@ -269,7 +269,7 @@ const Sales: FC = () => {
             </section>
 
             <p className={styles.note}>
-              Bots are filtered out and visitors are approximate (one person on
+              Bots and any device an admin has used (signed in or not) are filtered out, and visitors are approximate (one person on
               two devices counts twice). Sales are products only: shipping is
               shown apart, tax is left out, and refunds made in Stripe aren&apos;t
               subtracted.
