@@ -46,9 +46,13 @@ interface CatalogResult {
   };
 }
 
-// Every product a customer can buy, optionally narrowed by tag search. The API
-// pages its answers, so keep asking until it says there's no more.
-export async function fetchCatalog(search?: string): Promise<CatalogProduct[]> {
+const CATALOG_TTL_MS = 5 * 60 * 1000;
+const catalogCache = new Map<
+  string,
+  { expires: number; products: Promise<CatalogProduct[]> }
+>();
+
+async function loadCatalog(search?: string): Promise<CatalogProduct[]> {
   const products: CatalogProduct[] = [];
   let page: number | null = 0;
   while (page !== null) {
@@ -61,6 +65,23 @@ export async function fetchCatalog(search?: string): Promise<CatalogProduct[]> {
     products.push(...result.products.edges);
     page = result.products.hasMore ? result.products.nextPage : null;
   }
+  return products;
+}
+
+// Every product a customer can buy, optionally narrowed by tag search. The API
+// pages its answers, so keep asking until it says there's no more. Every
+// product page, collection page and the sitemap reads the whole catalog, so the
+// answer is kept in this server process for 5 minutes (stock shown on
+// collection pages can be that stale). Failures aren't kept.
+export function fetchCatalog(search?: string): Promise<CatalogProduct[]> {
+  const key = search ?? "";
+  const hit = catalogCache.get(key);
+  if (hit && hit.expires > Date.now()) return hit.products;
+  const products = loadCatalog(search);
+  catalogCache.set(key, { expires: Date.now() + CATALOG_TTL_MS, products });
+  products.catch(() => {
+    if (catalogCache.get(key)?.products === products) catalogCache.delete(key);
+  });
   return products;
 }
 

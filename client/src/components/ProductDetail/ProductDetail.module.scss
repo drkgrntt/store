@@ -37,6 +37,11 @@
 
   @media (min-width: 50rem) {
     flex-direction: column;
+    // A single column. With wrap on, the strip (as tall as the main photo)
+    // spilled a second column of thumbnails over the title when a product had
+    // 3 or more photos.
+    flex-wrap: nowrap;
+    flex-shrink: 0;
   }
 }
 
